@@ -15,59 +15,98 @@
 
 <script type="module">
 /* ===================== host.html: the host's phone (in English) =====================
-   In the lobby: see who joined, remove a team that joined by mistake, press Start.
-   After Start: see the playing order. (Judging the answers is step 3.)            */
-import { roomRef, onValue, remove, runTransaction, watchConnection, keepAwake } from "./sync.js";
-import { isCode, teamList, startGame, MIN_TEAMS, MAX_TEAMS, FLAG, esc } from "./game.js";
+   Lobby: see who joined, remove a team, press Start.
+   Game: team, category, points, answer, right, wrong, hint, pause, undo, timer.
+   Also: music on/off, correcting scores by hand, ending the game, the rules in both languages. */
+import { roomRef, onValue, set, remove, watchConnection, keepAwake, now, act, undo, watchLastUndo, loadBoard } from "./sync.js";
+import { isCode, teamList, norm, picker, ranked, canHint, isUp, MIN_TEAMS, MAX_TEAMS, FLAG, esc } from "./game.js";
+import { timer, paintTimers, rulesPage } from "./draw.js";
 
 const $ = id => document.getElementById(id);
 const code = (new URLSearchParams(location.search).get("room") || "").toUpperCase();  // from the QR code
-let room;            // everything Firebase knows about the room (undefined = not loaded yet)
+let room;               // everything Firebase knows about the room (undefined = not loaded yet)
+let g;                  // the game itself (room.game)
+let B = null;           // the questions: B.CATS and B.Q
+let lastUndo = null;    // the copy Undo would put back
 let online = true;
+let panel = "";         // "rules" or "scores" when one of those pages is open
 
+const getQ = (c, r) => B.Q[c + "-" + r] || { a: ["Réponse à venir", "Answer coming soon"] };
+
+function lobby() {
+  const teams = teamList(g), n = teams.length;
+  return `<div class="p-main">
+    <p class="p-score">${n}</p><p>${n === 1 ? "team has" : "teams have"} joined${n >= MAX_TEAMS ? " (that's the maximum)" : ""}.</p>
+    <ul class="host-teams">${teams.map(t => `<li><span>${esc(t.name)}</span>${FLAG[t.lang]}<button data-remove="${t.id}">Remove</button></li>`).join("")}</ul></div>
+    <button class="go" data-do="start" ${n < MIN_TEAMS ? "disabled" : ""}>Start the game</button>
+    ${n < MIN_TEAMS ? `<p class="status" style="margin-top:8px">At least ${MIN_TEAMS} teams are needed.</p>` : ""}`;
+}
+
+/* From the mockup's hostPhone(). */
+function game() {
+  const k = g.cur;
+  const undoBtn = `<button data-undo ${lastUndo && !(k && k.paused !== null) ? "" : "disabled"}>Undo</button>`;
+  if (g.phase === "end") return `<div class="p-main"><p class="p-name">Game over!</p>
+    <ol class="host-order">${ranked(g).map(p => `<li>${esc(p.name)} · ${p.score}</li>`).join("")}</ol>
+    <p class="status">Press “New game” on the Mac to play again.</p></div><div class="small">${undoBtn}</div>`;
+  if (!k) return `<div class="p-main"><p class="p-name">${esc(g.teams[picker(g)].name)}</p><p>picks a square.<br>Click it on the Mac.</p>
+    ${g.ending ? `<p class="status">Last round: the game ends when every team has picked the same number of times.</p>` : ""}</div>
+    <div class="small">${undoBtn}<button data-do="endGame" class="${g.ending ? "on" : ""}">${g.ending ? "Keep playing" : "End game"}</button></div>`;
+  const q = getQ(k.c, k.r), cat = B.CATS[k.c];
+  const info = `<dl><div><dt>${k.phase === "reveal" ? "Last to answer" : k.tried.length ? "Stealing" : "Team"}</dt><dd>${esc(g.teams[k.player].name)}</dd></div><div><dt>Category</dt><dd>${cat[1]}${cat[0] !== cat[1] ? `<small>${cat[0]}</small>` : ""}</dd></div>
+   <div><dt>Points</dt><dd class="h-pts">${k.value}</dd></div><div><dt>Answer</dt><dd class="h-ans">${q.a[1]}${q.a[0] !== q.a[1] ? `<small>${q.a[0]}</small>` : ""}</dd></div></dl>`;
+  if (k.phase === "reveal") return info + `<button class="go" style="margin-top:auto" data-do="back">Back to the board</button><div class="small">${undoBtn}</div>`;
+  const off = k.paused !== null ? "disabled" : "";
+  return info + `<div class="judge"><button class="yes" data-do="right" aria-label="Right" ${off}>✓</button><button class="no" data-do="wrong" aria-label="Wrong" ${off}>✗</button></div>${timer(k, now())}
+   <div class="small"><button data-do="hint" ${canHint(g, now()) ? "" : "disabled"}>Hint</button><button data-do="pause" class="${off ? "on" : ""}" ${isUp(k, now()) ? "disabled" : ""}>${off ? "Resume" : "Pause"}</button>${undoBtn}</div>`;
+}
+
+// Correcting a score by hand: 100 points at a time, never below 0. Undo works on these too.
+const scores = () => `<div class="rules"><h2>Scores</h2><ul class="host-teams fix">${ranked(g).map(p => `<li><span>${esc(p.name)}</span><b>${p.score}</b>
+  <button data-fix="${p.id}" data-d="-100" ${p.score ? "" : "disabled"}>−100</button><button data-fix="${p.id}" data-d="100">+100</button></li>`).join("")}</ul>
+  <button data-close>Done</button></div>`;
+
+let lastUp = false;
 function render() {
-  const bar = `<div class="bar"><span>Host</span><span>Room <b>${code}</b></span></div>`;
-  const status = online ? "" : `<p class="status">No connection…</p>`;
-  if (!isCode(code) || room === null) {
-    $("host").innerHTML = `<div class="p-main"><p>Open this page by scanning the <b>Host</b> QR code on the Mac.</p></div>`;
-    return;
-  }
-  if (room === undefined) { $("host").innerHTML = bar + `<div class="p-main"><p>Connecting…</p></div>`; return; }
-
-  const teams = teamList(room);
-  if (room.phase === "lobby") {
-    const n = teams.length;
-    $("host").innerHTML = bar + `<div class="p-main">
-      <p class="p-score">${n}</p><p>${n === 1 ? "team has" : "teams have"} joined${n >= MAX_TEAMS ? " (that's the maximum)" : ""}.</p>
-      <ul class="host-teams">${teams.map(t => `<li><span>${esc(t.name)}</span>${FLAG[t.lang]}<button data-remove="${t.id}">Remove</button></li>`).join("")}</ul></div>
-      <button class="go" id="start" ${n < MIN_TEAMS ? "disabled" : ""}>Start the game</button>
-      ${n < MIN_TEAMS ? `<p class="status" style="margin-top:8px">At least ${MIN_TEAMS} teams are needed.</p>` : ""}${status}`;
-    $("start").onclick = start;
-    document.querySelectorAll("[data-remove]").forEach(b => b.onclick = () => removeTeam(b.dataset.remove));
-  } else {
-    const byId = Object.fromEntries(teams.map(t => [t.id, t]));
-    $("host").innerHTML = bar + `<div class="p-main"><p class="p-name">Playing order</p>
-      <ol class="host-order">${room.order.filter(id => byId[id]).map(id => `<li>${esc(byId[id].name)} ${FLAG[byId[id].lang]}</li>`).join("")}</ol>
-      <p class="status">The board, judging and timers come in step 3.</p></div>${status}`;
-  }
+  if (!isCode(code) || room === null) { $("host").innerHTML = `<div class="p-main"><p>Open this page by scanning the <b>Host</b> QR code on the Mac.</p></div>`; return }
+  if (!g || (g.phase !== "lobby" && !B)) { $("host").innerHTML = `<div class="p-main"><p>Connecting…</p></div>`; return }
+  const playing = g.phase !== "lobby";
+  const bar = `<div class="bar">${room.musicOk ? `<button class="link" data-music>${room.music === false ? "Music off" : "Music on"}</button>` : "<span>Host</span>"}
+    ${playing ? `<button class="link" data-panel="scores">Scores</button>` : `<span>Room <b>${code}</b></span>`}<button class="link" data-panel="rules">Rules</button></div>`;
+  $("host").innerHTML = bar + (playing ? game() : lobby()) + (online ? "" : `<p class="status">No connection…</p>`)
+    + (panel === "rules" ? rulesPage("both") : panel === "scores" && playing ? scores() : "");
+  lastUp = isUp(g.cur, now());
+  paintTimers(g.cur, now());
 }
 
-/* Start: draws the playing order and starts the game, in one safe step (a "transaction").
-   If the button is tapped twice, the second tap sees the game has already started and does nothing. */
-function start() {
-  runTransaction(roomRef(code), r => {
-    if (!r) return r;                     // not loaded yet: Firebase will try again with the real data
-    return startGame(r) ? undefined : r;  // undefined = "don't change anything"
+/* Every tap. Each game button sends the game's version `g.v`, so a double tap counts once. */
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.disabled || !g) return;
+  const d = b.dataset;
+  if (d.do) act(code, g.v, d.do, { total: B ? B.CATS.length * 5 : 0 });
+  else if (d.undo !== undefined && lastUndo) undo(code, g.v, lastUndo);
+  else if (d.fix) act(code, g.v, "adjust", { id: d.fix, d: +d.d });
+  else if (d.music !== undefined) set(roomRef(code, "music"), room.music === false);
+  else if (d.remove) { const t = g.teams[d.remove]; if (t && confirm(`Remove "${t.name}" from the game?`)) remove(roomRef(code, `game/teams/${d.remove}`)) }
+  else if (d.panel) { panel = d.panel; render() }
+  else if (d.rules !== undefined || d.close !== undefined) { panel = ""; render() }
+});
+
+if (isCode(code)) {
+  onValue(roomRef(code), async snap => {
+    room = snap.val(); g = norm(room?.game);
+    if (g && g.phase !== "lobby" && (!B || B.n !== (g.board || 1))) B = { n: g.board || 1, ...(await loadBoard(g.board || 1)) };
+    render();
   });
+  watchLastUndo(code, last => { lastUndo = last; if (g) render() });
 }
+watchConnection(ok => { online = ok; if (g) render() });
 
-function removeTeam(id) {
-  const t = room.teams[id];
-  if (t && confirm(`Remove "${t.name}" from the game?`)) remove(roomRef(code, `teams/${id}`));
-}
-
-if (isCode(code)) onValue(roomRef(code), snap => { room = snap.val(); render(); });
-watchConnection(ok => { online = ok; if (room !== undefined) render(); });
+/* Runs on every frame: moves the snowman, and redraws when the time runs out. */
+(function loop() {
+  if (g?.cur) { paintTimers(g.cur, now()); if (isUp(g.cur, now()) !== lastUp) render() }
+  requestAnimationFrame(loop);
+})();
 keepAwake();
 render();
 </script>

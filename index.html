@@ -16,57 +16,82 @@
 <script type="module">
 /* ===================== index.html: a player's phone =====================
    1. Join: game code (filled in by the QR code), French or English, team name.
-   2. Then: "You're in!", and after Start, the team's place in the playing order.
+   2. The game: score, medal, rank, gap to the next team, hints left, timer, a joke, the rules.
    The phone remembers its team, so locking, reloading or losing the connection
    brings it back to the same team. If it forgot, the player picks the team from a list. */
-import { roomRef, onValue, get, push, runTransaction, watchConnection, keepAwake, remember } from "./sync.js";
-import { isCode, cleanName, teamList, addTeam, T, FLAG, esc } from "./game.js";
+import { roomRef, onValue, get, push, runTransaction, watchConnection, keepAwake, remember, now } from "./sync.js";
+import { isCode, cleanName, teamList, addTeam, norm, picker, ranked, level, isUp, T, FLAG, esc } from "./game.js";
+import { medal, timer, paintTimers, fallState, rulesPage, confetti } from "./draw.js";
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 let code = (params.get("room") || "").toUpperCase();    // the room code from the QR code
-let room;                     // everything Firebase knows about the room (undefined = not loaded yet)
+let g;                        // the game (undefined = not loaded yet, null = no such room)
+let prev = null;              // the game just before the last change (to spot "we just won")
 let teamId = null;            // which team this phone belongs to
 let stopListening = null;
 // Before joining, the language comes from the last choice on this phone, or the phone's own language.
 let lang = remember.get("lang") || (navigator.language.startsWith("fr") ? "fr" : "en");
 let draft = { code: isCode(code) ? code : "", name: "" };   // what the player is typing
 let picking = false;          // showing the "pick your team" list?
+let rules = false;            // is the rules page open?
 let err = "";                 // a message in red, like "That name is already taken."
 let online = true, shown = "";
 
 /* Connects to a room and redraws the phone whenever it changes. */
 function listen(c) {
   if (stopListening) stopListening();
-  code = c; room = undefined;
+  code = c; g = undefined;
   teamId = remember.get("team-" + code);          // this phone's team in this room, if it has one
-  stopListening = onValue(roomRef(code), snap => {
-    room = snap.val();
-    if (room === null) err = T[lang].noRoom;      // a wrong or very old code
+  stopListening = onValue(roomRef(code, "game"), snap => {
+    g = norm(snap.val());
+    if (g === null) err = T[lang].noRoom;         // a wrong or very old code
     render();
   });
 }
 
+/* The game screen, from the mockup's playerPhone(). */
+function playing(id) {
+  const list = ranked(g), p = list.find(x => x.id === id), t = T[p.lang], k = g.cur, flat = level(g), n = now();
+  let call = "", clock = "", over = "";
+  if (k && k.phase === "answer") {
+    const me = k.player === id;
+    if (k.paused !== null) call = `<div class="call quiet">${t.paused}</div>`;
+    else call = me ? (k.tried.length ? `<div class="call steal-me">${t.steal(k.value)}</div>` : `<div class="call">${t.answer}</div>`) : `<div class="call quiet">${t.wait(esc(g.teams[k.player].name))}</div>`;
+    clock = timer(k, n);
+    // Time is up: the answering team's phone shows only "ANSWER NOW!" and shakes.
+    if (me && isUp(k, n)) over = `<div class="now ${fallState(k, n).startsWith("gone") ? "quick" : ""}">${t.now.toUpperCase()}</div>`;
+  } else if (g.phase === "end") call = `<div class="call">${t.over}</div>`;
+  else if (k && k.winner === id) call = `<div class="call">${t.won(k.value)}</div>`;
+  else if (!k && picker(g) === id) call = `<div class="call">${t.pick}</div>`;
+  const tie = list.find(o => o.id !== id && o.score === p.score), next = p.rank === 1 ? list[1] : [...list].reverse().find(o => o.score > p.score);
+  const gap = flat ? t.tieAll : tie ? t.tie(esc(tie.name)) : p.rank === 1 ? t.ahead(p.score - next.score, esc(next.name)) : t.behind(next.score - p.score, esc(next.name));
+  const lowest = !list.some(o => o.score < p.score), pool = t.quips[flat ? "all" : p.rank === 1 ? "first" : lowest ? "last" : "mid"];
+  const quip = pool[(Object.keys(g.used).length + g.order.indexOf(id)) % pool.length];
+  return `<div class="bar"><span>${t.hints(p.hints)}</span><button class="link" data-rules>${t.rules}</button></div>${call}
+  <div class="p-main"><p class="p-name">${esc(p.name)}</p><p class="p-score">${p.score} <small>pts</small></p>${flat ? "" : `<p class="p-rank">${medal(p.rank)}${t.place(p.rank)}</p>`}<p>${gap}</p><p class="quip">${quip}</p></div>${clock}${over}`;
+}
+
 /* Chooses which screen to show. Returns a short name for the screen and its HTML. */
 function screen() {
-  if (room === undefined && isCode(code)) return ["wait", `<div class="p-main"><p>…</p></div>`];
-  const mine = teamId && room?.teams?.[teamId];
-  if (teamId && room && !mine) { teamId = null; remember.set("team-" + code, null); }   // the host removed this team
+  if (g === undefined && isCode(code)) return ["wait", `<div class="p-main"><p>…</p></div>`];
+  const mine = teamId && g?.teams?.[teamId];
+  if (teamId && g && !mine) { teamId = null; remember.set("team-" + code, null); }   // the host removed this team
 
   if (mine) {
-    // Joined: the phone now speaks the team's language.
+    // Joined: the phone now speaks the team's language, rules included.
     const t = T[mine.lang];
-    const place = room.phase === "lobby" ? t.ready : t.position(room.order.indexOf(teamId) + 1);
-    return ["in", `<div class="p-main"><p class="p-name">${esc(mine.name)}</p><p class="p-rank">${place}</p><p>${t.wait4}</p></div>`];
+    if (g.phase !== "lobby") return ["game", playing(teamId) + (rules ? rulesPage(mine.lang) : "")];
+    return ["in", `<div class="p-main"><p class="p-name">${esc(mine.name)}</p><p class="p-rank">${t.ready}</p><p>${t.wait4}</p></div>`];
   }
 
-  const t = T[lang], teams = teamList(room);
+  const t = T[lang], teams = teamList(g);
   // The game has started, or the player said "Already joined?": pick the team from a list.
-  if (room && (room.phase !== "lobby" || picking) && teams.length) {
-    return ["pick", `<div class="join"><h2>Jeopardy</h2>${room.phase !== "lobby" ? `<p class="lab" style="text-align:center">${t.started}</p>` : ""}
+  if (g && (g.phase !== "lobby" || picking) && teams.length) {
+    return ["pick", `<div class="join"><h2>Jeopardy</h2>${g.phase !== "lobby" ? `<p class="lab" style="text-align:center">${t.started}</p>` : ""}
       <p class="lab" style="text-align:center">${t.whichTeam}</p>
       <div class="pick-list">${teams.map(x => `<button data-team="${x.id}">${esc(x.name)} ${FLAG[x.lang]}</button>`).join("")}</div>
-      ${room.phase === "lobby" ? `<button class="link center" data-do="back">${t.newTeam}</button>` : ""}</div>`];
+      ${g.phase === "lobby" ? `<button class="link center" data-do="back">${t.newTeam}</button>` : ""}</div>`];
   }
 
   // The join form. The room code box is already filled in when the player came from the QR code.
@@ -82,33 +107,41 @@ function screen() {
 
 /* Draws the screen. While the player is typing in the join form we leave it alone,
    so another team joining doesn't wipe out what they are typing. */
+let lastUp = false;
 function render(force) {
   const [name, html] = screen();
   if (name === "join" && shown === "join" && !force) return;
   shown = name;
-  const mine = teamId && room?.teams?.[teamId];
+  const mine = teamId && g?.teams?.[teamId];
   document.documentElement.lang = mine ? mine.lang : lang;
   $("phone").innerHTML = html + (online ? "" : `<p class="status">${T[mine ? mine.lang : lang].offline}</p>`);
   if (name === "join") checkJoin();
+  if (name === "game") {
+    lastUp = isUp(g.cur, now());
+    paintTimers(g.cur, now());
+    // Confetti on this phone when this team has just answered right.
+    if (prev?.cur?.phase === "answer" && g.cur?.phase === "reveal" && g.cur.winner === teamId) confetti($("phone"), 70, 190);
+  }
+  prev = g;
 }
 
 // The Join button only works with a 4-letter code and a name.
 const checkJoin = () => { $("join").disabled = !(isCode(draft.code) && cleanName(draft.name)); };
 
-/* Joins: adds the team to the room in one safe step (a "transaction"), so two phones
+/* Joins: adds the team to the game in one safe step (a "transaction"), so two phones
    joining at the same moment can't get in each other's way, and a double tap counts once. */
 async function join() {
   $("join").disabled = true;
   const name = cleanName(draft.name);
   // A different code was typed: check that the room exists, then connect to it.
-  if (draft.code !== code || room === undefined) {
-    if (!(await get(roomRef(draft.code))).exists()) { err = T[lang].noRoom; return render(true); }
+  if (draft.code !== code || g === undefined) {
+    if (!(await get(roomRef(draft.code, "game"))).exists()) { err = T[lang].noRoom; return render(true); }
     history.replaceState(null, "", "?room=" + draft.code);   // so a reload keeps the room
     listen(draft.code);
   }
-  const id = push(roomRef(code, "teams")).key;              // a new, unique id for this team
+  const id = push(roomRef(code, "game/teams")).key;         // a new, unique id for this team
   let why = "";
-  const res = await runTransaction(roomRef(code), r => {
+  const res = await runTransaction(roomRef(code, "game"), r => {
     if (!r) return r;                                        // not loaded yet: Firebase tries again
     why = addTeam(r, id, name, lang);
     return why ? undefined : r;                              // undefined = "don't change anything"
@@ -132,9 +165,21 @@ document.addEventListener("click", e => {
   else if (d.team) { teamId = d.team; remember.set("team-" + code, teamId); }   // "this is my team"
   else if (d.do === "pick") picking = true;
   else if (d.do === "back") picking = false;
+  else if (d.rules !== undefined) rules = !rules;
   else if (b.id === "join") return join();
   render(true);
 });
+
+/* Runs on every frame: moves the snowman. When the time runs out, the answering
+   team's phone vibrates (Android only: iPhones don't let websites vibrate). */
+(function loop() {
+  if (shown === "game" && g?.cur) {
+    paintTimers(g.cur, now());
+    const up = isUp(g.cur, now());
+    if (up !== lastUp) { if (up && g.cur.player === teamId && navigator.vibrate) navigator.vibrate([300, 100, 300]); render() }
+  }
+  requestAnimationFrame(loop);
+})();
 
 watchConnection(ok => { online = ok; render(true); });
 keepAwake();

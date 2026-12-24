@@ -216,3 +216,21 @@ html:has(.phone){background:var(--pine)}
 .host-teams li span{flex:1;overflow-wrap:anywhere;text-align:left}
 .host-teams button{color:var(--frost);font-size:14px;text-decoration:underline}
 .host-order{list-style:decimal;padding-left:28px;display:grid;gap:6px;font-size:19px;font-weight:600;text-align:left}
+
+/* ---------- GAME (new for step 3) ---------- */
+/* Mac: choosing the board in the lobby, and the final ranking */
+.boards{display:flex;gap:1cqw;margin-top:2cqw}
+.boards .mac-btn{font-size:1.6cqw;padding:.7cqw 1.8cqw}
+.final-h{font-size:3cqw;font-weight:600;text-align:center}
+.final-h span{display:block;font-weight:400;font-size:2.2cqw;color:var(--frost)}
+.final{list-style:none;padding:0;display:grid;gap:.6cqw}
+.final li{display:flex;align-items:center;gap:1.4cqw;font:400 3cqw/1.1 var(--title);color:var(--gold)}
+.final .medal{height:6.4cqw}
+.final .pts{margin-left:auto;padding-left:4cqw;font:600 3.6cqw/1 var(--num);color:var(--snow)}
+/* Host: correcting scores by hand (inside the light "rules" panel) */
+.host-teams.fix li{background:#e6e1d3;color:#12302d;font-size:16px;gap:8px}
+.host-teams.fix b{font:600 22px var(--num);min-width:3ch;text-align:right}
+.host-teams.fix button{background:#12302d;color:#fff;text-decoration:none;border-radius:8px;width:auto;margin:0;padding:8px 10px;font-weight:600}
+.host-teams.fix button:disabled{opacity:.35}
+.rules ul.host-teams.fix{padding-left:0}
+.host-btn{opacity:.6;background:var(--pine-deep)}.host-btn:hover{opacity:1}

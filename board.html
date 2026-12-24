@@ -11,22 +11,39 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="mac" id="mac"><div id="macview"></div></div>
+<div class="mac" id="mac"><div class="scene" id="scene"></div><div id="macview"></div></div>
 
 <!-- Makes real QR codes. It adds a function called qrcode() to the page. -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/2.0.4/qrcode.js"></script>
 <script type="module">
 /* ===================== board.html: the Mac =====================
-   1. When it opens, it offers "Continue the last game" or "New game".
+   1. When it opens: "Continue the last game" or "New game". That click also lets
+      the browser play sound (browsers block sound until someone clicks).
    2. The lobby: a QR code and a room code for the players, a small QR code for the host.
-   3. When the host presses Start: the playing order. (The board itself is step 3.) */
-import { roomRef, onValue, get, set, serverTimestamp, keepAwake, remember } from "./sync.js";
-import { randomCode, isCode, teamList, FLAG, esc } from "./game.js";
+   3. The game: the board and ranking, the question, the answer, the final ranking.
+   The Mac speaks the language of the team whose turn it is.                      */
+import { roomRef, onValue, get, set, serverTimestamp, keepAwake, remember, now, act, loadBoard } from "./sync.js";
+import { randomCode, isCode, teamList, norm, picker, ranked, level, mixed, L, isUp, POINTS, T, FLAG, esc } from "./game.js";
+import { medal, sceneHTML, timer, paintTimers, confetti, setCalm } from "./draw.js";
 
 const $ = id => document.getElementById(id);
 let code = null;        // this game's 4-letter room code
 let room = null;        // everything Firebase knows about the room
+let g = null;           // the game itself (room.game)
+let prev = null;        // the game as it was just before the last change (to spot "just answered")
+let B = null;           // the questions: B.CATS and B.Q
 let showHost = false;   // is the host's small QR code showing?
+let has2 = false;       // is there a second board (questions-2.js)?
+
+/* ---------- Music: loops media/music.mp3, quieter during a question ---------- */
+const music = new Audio(); music.loop = true;
+let musicOk = false;    // does the file exist? If not, the host gets no music button and nobody sees an error.
+const exists = f => fetch(f, { method: "HEAD" }).then(r => r.ok, () => false);
+function setMusic() {
+  if (!musicOk || !room) return;
+  music.volume = g?.cur?.phase === "answer" ? .25 : .7;
+  if (room.music === false) music.pause(); else if (music.paused) music.play().catch(() => {});
+}
 
 // Draws a QR code that opens `url` when scanned.
 function qrSVG(url) {
@@ -39,30 +56,34 @@ const link = page => new URL(`${page}?room=${code}`, location.href).href;
 /* ---------- 1. Continue or new game ---------- */
 async function boot() {
   $("macview").innerHTML = `<div class="view"><div class="choice"><p>Connexion… · Connecting…</p></div></div>`;
+  [musicOk, has2] = await Promise.all([exists("media/music.mp3"), exists("questions-2.js")]);
+  if (musicOk) music.src = "media/music.mp3";
   // This Mac remembers the code of its last game. Does that game still exist?
   const saved = remember.get("board-room");
   let last = null;
   if (isCode(saved)) last = (await get(roomRef(saved))).val();
+  if (!last?.game) last = null;
 
-  const teams = teamList(last);
+  const teams = teamList(last?.game);
   $("macview").innerHTML = `<div class="view"><h1 style="font-size:8cqw;margin-top:4cqw">Jeopardy</h1><div class="choice">
     ${last ? `<button class="mac-btn" id="continue">Continue the last game<span lang="fr">Continuer la dernière partie</span></button>
-      <p>${saved} · ${teams.length} team${teams.length === 1 ? "" : "s"}${teams.length ? ": " + teams.map(t => esc(t.name)).join(", ") : ""}</p>` : ""}
+      <p>${saved} · ${teams.length} team${teams.length === 1 ? "" : "s"}${teams.length ? ": " + teams.map(t => `${esc(t.name)} ${t.score}`).join(", ") : ""}</p>` : ""}
     <button class="mac-btn ${last ? "ghost" : ""}" id="new">New game<span lang="fr">Nouvelle partie</span></button></div></div>`;
 
-  // These clicks also count as "someone clicked", which lets the browser play sound later (step 3).
-  if (last) $("continue").onclick = () => open(saved);
+  if (last) $("continue").onclick = () => { unlockSound(); open(saved) };
   $("new").onclick = () => {
     if (last && !confirm("Start a new game? You won't be able to come back to the last one.")) return;
-    create();
+    unlockSound(); create();
   };
 }
+// Playing the music once during a click tells the browser sound is allowed from now on.
+function unlockSound() { if (musicOk) music.play().catch(() => {}) }
 
 // Makes a new empty room with a code nobody is using yet.
 async function create() {
   let c;
   do c = randomCode(); while ((await get(roomRef(c))).exists());
-  await set(roomRef(c), { phase: "lobby", created: serverTimestamp() });
+  await set(roomRef(c), { created: serverTimestamp(), game: { phase: "lobby", board: 1, v: 0 } });
   remember.set("board-room", c);
   open(c);
 }
@@ -70,38 +91,99 @@ async function create() {
 // From now on, redraw the screen every time anything in the room changes.
 function open(c) {
   code = c;
-  onValue(roomRef(code), snap => {
+  set(roomRef(code, "musicOk"), musicOk);       // tells the host's phone whether to show the music button
+  onValue(roomRef(code), async snap => {
     room = snap.val();
-    if (!room) { remember.set("board-room", null); location.reload(); return; }  // the room was deleted
+    if (!room?.game) { remember.set("board-room", null); location.reload(); return; }  // the room was deleted
+    g = norm(room.game);
+    if (g.phase !== "lobby" && (!B || B.n !== (g.board || 1))) B = { n: g.board || 1, ...(await loadBoard(g.board || 1)) };
     render();
   });
 }
 
-/* ---------- 2 and 3. The lobby, then the playing order ---------- */
-function render() {
-  const teams = teamList(room);
-  const name = t => `<li><span>${esc(t.name)}</span><span class="fl">${FLAG[t.lang]}</span></li>`;
-  // The host's QR code is small and only shows after a click on "Host", so players don't scan it by mistake.
-  const host = `<button class="host-btn" id="hostbtn">Host</button>
-    ${showHost ? `<div class="host-qr"><div>${qrSVG(link("host.html"))}</div>Host</div>` : ""}`;
-
-  if (room.phase === "lobby") {
-    $("macview").innerHTML = `<div class="view"><h1 style="font-size:8cqw;margin-top:2cqw">Jeopardy</h1>
-      <div class="lobby"><div><div class="qr">${qrSVG(link("index.html"))}</div><span class="code">${code}</span></div>
-      <div><h2>Scanne le code pour jouer<span lang="en">Scan the code to play</span></h2>
-      <ul class="joined">${teams.map(name).join("")}</ul>
-      <p class="waiting">${teams.length < 2 ? "En attente des équipes… · Waiting for teams…" : "L’animateur va lancer la partie · The host will start the game"}</p></div></div>${host}</div>`;
-  } else {
-    // The order was drawn at random when the host pressed Start, and it never changes.
-    const byId = Object.fromEntries(teams.map(t => [t.id, t]));
-    $("macview").innerHTML = `<div class="view"><h1 style="font-size:6cqw;margin-top:2cqw">Jeopardy</h1>
-      <div class="choice"><h2 style="font-size:3cqw">Ordre de jeu<span lang="en" style="display:block;font-weight:400;font-size:2.2cqw;color:var(--frost)">Playing order</span></h2>
-      <ol class="order">${room.order.filter(id => byId[id]).map(id => name(byId[id])).join("")}</ol>
-      <p class="waiting">Le plateau arrive à l’étape 3 · The board comes in step 3</p></div>${host}</div>`;
-  }
-  $("hostbtn").onclick = () => { showHost = !showHost; render(); };
+/* ---------- 2. The lobby ---------- */
+function macLobby() {
+  const teams = teamList(g), n = g.board || 1;
+  const choose = has2 ? `<p class="boards">${[1, 2].map(b => `<button class="mac-btn ${b === n ? "" : "ghost"}" data-board="${b}">Plateau ${b} · Board ${b}</button>`).join("")}</p>` : "";
+  return `<div class="view"><h1 style="font-size:8cqw;margin-top:2cqw">Jeopardy</h1>
+    <div class="lobby"><div><div class="qr">${qrSVG(link("index.html"))}</div><span class="code">${code}</span></div>
+    <div><h2>Scanne le code pour jouer<span lang="en">Scan the code to play</span></h2>
+    <ul class="joined">${teams.map(t => `<li><span>${esc(t.name)}</span><span class="fl">${FLAG[t.lang]}</span></li>`).join("")}</ul>
+    <p class="waiting">${teams.length < 2 ? "En attente des équipes… · Waiting for teams…" : "L’animateur va lancer la partie · The host will start the game"}</p>${choose}</div></div></div>`;
 }
 
+/* ---------- 3. The game (from the mockup) ---------- */
+const getQ = (c, r) => B.Q[c + "-" + r] || { fr: "Question à venir", en: "Question coming soon", a: ["Réponse à venir", "Answer coming soon"], h: ["Indice à venir", "Hint coming soon"] };
+
+function macBoard() {
+  const p = g.teams[picker(g)], t = T[p.lang], l = L(p.lang), CATS = B.CATS;
+  let grid = CATS.map(c => `<div class="cat">${c[l]}</div>`).join("");
+  POINTS.forEach((v, r) => CATS.forEach((c, i) => { grid += `<button class="cell" data-c="${i}" data-r="${r}" aria-label="${c[l]} ${v}" ${g.used[i + "-" + r] ? "disabled" : ""}>${v}</button>` }));
+  return `<div class="view board" lang="${p.lang}"><h1>Jeopardy</h1><p class="turn">${t.pickMac(esc(p.name))}${g.ending ? ` · <b>${t.lastRound}</b>` : ""}</p>
+  <div class="grid" style="grid-template-columns:repeat(${CATS.length},minmax(0,1fr))">${grid}</div>
+  <ol class="rank">${ranked(g).map(p => `<li>${medal(level(g) ? 0 : p.rank)}<span>${esc(p.name)}</span><span class="pts">${p.score}</span></li>`).join("")}</ol></div>`;
+}
+
+function macQuestion() {
+  const k = g.cur, q = getQ(k.c, k.r), p = g.teams[k.player], t = T[p.lang], l = L(p.lang), done = k.phase === "reveal", n = esc(p.name), up = isUp(k, now());
+  const top = `<div class="q-top"><span>${B.CATS[k.c][l]}</span><span class="val">${k.value}</span></div>`;
+  // While paused, the question is hidden so nobody gets extra thinking time.
+  if (k.paused !== null) return `<div class="view" lang="${p.lang}">${top}<div class="q-mid"><p class="paused-big">${t.paused}</p></div>${timer(k, now())}</div>`;
+  // A zoomed-in picture starts close up and zooms out when the answer is shown.
+  const zoomedOut = done && prev?.cur?.phase === "reveal" && prev.cur.c === k.c && prev.cur.r === k.r;
+  const media = (q.emoji ? `<div class="emoji">${q.emoji}</div>` : "") + (q.zoom ? `<div class="zoom ${zoomedOut ? "out" : ""}" id="zoom"><span>${q.zoom}</span></div>` : "");
+  // The answer shows in both languages if the teams chose different ones.
+  const mid = done
+    ? `${media}<p class="answer">${q.a[l]}</p>${mixed(g) && q.a[0] !== q.a[1] ? `<p class="answer2">${q.a[1 - l]}</p>` : ""}`
+    : `${media}<p class="q-text">${l ? q.en : q.fr}</p>${k.hint ? `<p class="hint">${q.h[l]}</p>` : ""}`;
+  const who = done ? (k.winner !== null ? t.wins(esc(g.teams[k.winner].name), k.value) : t.nobody)
+    : k.tried.length ? `<span class="steal">${t.stealMac(n, k.value)}</span>` : t.answerMac(n);
+  return `<div class="view" lang="${p.lang}">${top}<div class="q-mid">${mid}</div>${up && !done ? `<p class="mac-now">${t.now}</p>` : `<p class="who">${who}</p>`}${done ? "" : timer(k, now())}</div>`;
+}
+
+// The final ranking (step 5 turns it into a podium).
+function macEnd() {
+  return `<div class="view"><h1 style="font-size:6cqw;margin-top:2cqw">Jeopardy</h1><div class="choice">
+    <h2 class="final-h">Classement final<span lang="en">Final ranking</span></h2>
+    <ol class="final">${ranked(g).map(p => `<li>${medal(p.rank)}<span>${esc(p.name)}</span><span class="pts">${p.score}</span></li>`).join("")}</ol></div></div>`;
+}
+
+let lastUp = false;
+function render() {
+  setCalm(!!g.cur);       // Santa and the animals stop during a question
+  setMusic();
+  // The host's QR code is small and only shows after a click on "Host", so players don't scan it by mistake.
+  const host = g.cur ? "" : `<button class="host-btn" id="hostbtn">Host</button>
+    ${showHost ? `<div class="host-qr"><div>${qrSVG(link("host.html"))}</div>Host</div>` : ""}`;
+  $("macview").innerHTML = (g.phase === "lobby" ? macLobby() : g.phase === "end" ? macEnd() : g.cur ? macQuestion() : macBoard()) + host;
+  if (g.cur?.phase === "reveal" && $("zoom")) setTimeout(() => $("zoom")?.classList.add("out"), 60);
+  lastUp = isUp(g.cur, now());
+  paintTimers(g.cur, now());
+
+  // Confetti when a team has just answered right, and when the game has just ended.
+  const big = innerWidth * .43;
+  if (prev?.cur?.phase === "answer" && g.cur?.phase === "reveal" && g.cur.winner) confetti($("mac"), 90, big);
+  if (prev?.phase === "play" && g.phase === "end") { confetti($("mac"), 150, big); setTimeout(() => confetti($("mac"), 150, big), 900) }
+  prev = g;
+}
+
+/* Clicks on the Mac: a square on the board (the host clicks it), the Host button, the board choice. */
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.disabled || !g) return;
+  const d = b.dataset;
+  if (d.c !== undefined) act(code, g.v, "pick", { c: +d.c, r: +d.r });
+  else if (b.id === "hostbtn") { showHost = !showHost; render() }
+  else if (d.board && g.phase === "lobby") set(roomRef(code, "game/board"), +d.board);
+});
+
+/* Runs on every frame: moves the snowman, and redraws when the time runs out. */
+(function loop() {
+  if (g?.cur) { paintTimers(g.cur, now()); if (isUp(g.cur, now()) !== lastUp) render() }
+  requestAnimationFrame(loop);
+})();
+
+$("scene").innerHTML = sceneHTML();
+setCalm(false);
 keepAwake();
 boot();
 </script>
