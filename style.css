@@ -322,10 +322,10 @@ html:has(.phone){background:var(--pine)}
 .pcat svg{display:block;width:100%;overflow:visible;margin-bottom:-.35cqw}
 .out .pcat{animation:jump-out .95s cubic-bezier(.3,.6,.4,1) both}
 @keyframes jump-out{0%{opacity:0;transform:translateY(16cqw) scale(.7)}12%{opacity:1}55%{transform:translateY(-6cqw) scale(.95,1.08)}78%{transform:none}86%{transform:translateY(.3cqw) scale(1.1,.86)}100%{opacity:1;transform:none}}
-.hop,.pcat,.pcat svg{transform-origin:50% 100%}
-.out .hop{animation:hop .62s ease-in-out 1s 4}
-.cheer .hop{animation:hop .6s ease-in-out 1s infinite}.done .cheer .hop{animation-duration:1.5s}
-@keyframes hop{0%,100%{transform:scale(1.05,.94)}20%{transform:none}50%{transform:translateY(-2.4cqw) scale(.97,1.04)}80%{transform:none}}
+.leap,.pcat,.pcat svg{transform-origin:50% 100%}
+.out .leap{animation:leap .62s ease-in-out 1s 4}
+.cheer .leap{animation:leap .6s ease-in-out 1s infinite}.done .cheer .leap{animation-duration:1.5s}
+@keyframes leap{0%,100%{transform:scale(1.05,.94)}20%{transform:none}50%{transform:translateY(-2.4cqw) scale(.97,1.04)}80%{transform:none}}
 .arm,.crown{transform-origin:0 0}
 .pcat .up,.pcat .crown{display:none}
 .cheer .up,.cheer .crown{display:inline}.cheer .clap{display:none}

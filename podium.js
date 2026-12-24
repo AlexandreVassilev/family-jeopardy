@@ -65,7 +65,7 @@ export function podiumHTML(g) {
   const two = (f, e) => both ? `${f} <small lang="en">${e}</small>` : fr ? f : e;
   return `<div class="view show" id="show"><h1>Jeopardy</h1><div class="stage">
   ${top.map((t, i) => `<div class="step" data-i="${i}" data-rank="${t.rank}" style="left:${X[i]}cqw;--h:${HEIGHT[t.rank - 1]}cqw">
-    <div class="pcat"><div class="hop">${partyCat(t.cat)}</div></div>
+    <div class="pcat"><div class="leap">${partyCat(t.cat)}</div></div>
     <div class="block"><b class="place">${t.rank}</b><div class="who2"><span>${esc(t.name)}</span><b>${t.score}</b></div></div></div>`).join("")}
   <div class="dark"></div><div class="beam"></div><div class="beam"></div></div>
   <p class="ask"><span>Qui a gagné ?</span><span lang="en">Who won?</span></p>
