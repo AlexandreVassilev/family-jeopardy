@@ -290,3 +290,9 @@ html:has(.phone){background:var(--pine)}
 .q-mid:has(.pic)>*{flex:none}
 .q-mid>.pic{flex:0 1 auto;min-height:8cqw;max-width:62cqw;max-height:25cqw;border:.4cqw solid var(--gold);border-radius:.6cqw;background:#fff;object-fit:contain}
 .q-mid:has(.pic){gap:1cqw}.q-mid:has(.pic) .q-text{font-size:3.2cqw;max-width:27em}
+/* With the answer there is no timer, so the picture can be bigger. It pops in when the answer appears. */
+.q-mid:has(.answer)>.pic{max-height:30cqw;animation:pic-in .5s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes pic-in{from{opacity:0;transform:scale(.8)}}
+@media (prefers-reduced-motion:reduce){.q-mid:has(.answer)>.pic{animation:none}}
+.q-mid:has(.pic)+*{margin-top:.8cqw}
+.q-mid:has(.pic):has(.answer) .emoji{display:none}
