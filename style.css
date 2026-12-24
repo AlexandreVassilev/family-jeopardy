@@ -304,3 +304,96 @@ html:has(.phone){background:var(--pine)}
 .qr-card .qr{width:22cqw;height:22cqw;margin:0 auto 1.4cqw}.qr-card .qr svg{width:100%;height:100%;display:block}
 .qr-card h2{font-size:2.6cqw;line-height:1.2;font-weight:600}.qr-card p{font:600 2.4cqw/1.3 var(--num);letter-spacing:.12em}
 @media (prefers-reduced-motion:reduce){.qr-card{animation:none}}
+
+/* ---------- THE FINAL SHOW (podium.js) ---------- */
+.stage{position:absolute;inset:0;transform-origin:0 0;transition:transform 1.1s cubic-bezier(.5,0,.2,1)}
+.step{position:absolute;bottom:4cqw;width:17cqw;margin-left:-8.5cqw;height:var(--h)}
+.block{position:absolute;inset:0;border-radius:.9cqw .9cqw 0 0;background:linear-gradient(#e0405a,#a01b30);border-top:.8cqw solid #fff;color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;padding:.5cqw .8cqw;overflow:hidden}
+.step[data-rank="1"] .block{background:linear-gradient(#ffc94d,#c9861a);color:#22190a}
+.step[data-rank="2"] .block{background:linear-gradient(#2f9a6e,#17573d)}
+.place{font:400 4.4cqw/1.05 var(--title)}.step[data-rank="1"] .place{font-size:5.4cqw}.step[data-rank="3"] .place{font-size:3.7cqw}
+.who2{opacity:0;transform:translateY(1cqw);transition:.5s .55s;width:100%}
+.who2 span{display:block;font-weight:600;font-size:1.75cqw;line-height:1.08;overflow-wrap:anywhere}
+.who2 b{display:block;font:600 2.5cqw/1.15 var(--num)}
+.step[data-rank="1"] .who2 span{font-size:2cqw}.step[data-rank="1"] .who2 b{font-size:3.4cqw}
+.out .who2{opacity:1;transform:none}
+/* The cat waits behind its step, then jumps on top of it. */
+.pcat{position:absolute;left:50%;bottom:calc(100% - .5cqw);width:13.6cqw;margin-left:-6.8cqw;opacity:0;transform:translateY(16cqw)}
+.pcat svg{display:block;width:100%;overflow:visible;margin-bottom:-.35cqw}
+.out .pcat{animation:jump-out .95s cubic-bezier(.3,.6,.4,1) both}
+@keyframes jump-out{0%{opacity:0;transform:translateY(16cqw) scale(.7)}12%{opacity:1}55%{transform:translateY(-6cqw) scale(.95,1.08)}78%{transform:none}86%{transform:translateY(.3cqw) scale(1.1,.86)}100%{opacity:1;transform:none}}
+.hop,.pcat,.pcat svg{transform-origin:50% 100%}
+.out .hop{animation:hop .62s ease-in-out 1s 4}
+.cheer .hop{animation:hop .6s ease-in-out 1s infinite}.done .cheer .hop{animation-duration:1.5s}
+@keyframes hop{0%,100%{transform:scale(1.05,.94)}20%{transform:none}50%{transform:translateY(-2.4cqw) scale(.97,1.04)}80%{transform:none}}
+.arm,.crown{transform-origin:0 0}
+.pcat .up,.pcat .crown{display:none}
+.cheer .up,.cheer .crown{display:inline}.cheer .clap{display:none}
+.claps .clap{animation:clap .36s ease-in-out infinite alternate}.done .claps .clap{animation-duration:.7s}
+@keyframes clap{from{transform:rotate(40deg)}to{transform:rotate(-2deg)}}
+.cheer .up{animation:wave .42s ease-in-out infinite alternate}
+@keyframes wave{from{transform:rotate(-34deg)}to{transform:rotate(-16deg)}}
+.cheer .crown{animation:crown .8s cubic-bezier(.3,1.5,.5,1) 1s both}
+@keyframes crown{from{opacity:0;transform:translateY(-46px) rotate(-30deg)}to{opacity:1;transform:none}}
+/* The dark, with a round hole that follows the cat, and the two beams of light. */
+.dark{position:absolute;left:-105cqw;top:-105cqw;width:210cqw;height:210cqw;opacity:0;pointer-events:none;background:radial-gradient(circle,rgba(2,9,13,0) 0 11cqw,rgba(2,9,13,.95) 17cqw);transition:transform .8s cubic-bezier(.5,0,.3,1),opacity .6s}
+.beam{position:absolute;top:-6cqw;width:21cqw;opacity:0;pointer-events:none;transform-origin:50% 0;clip-path:polygon(47% 0,53% 0,100% 100%,0 100%);background:linear-gradient(rgba(255,244,205,.6),rgba(255,244,205,.13) 75%,rgba(255,244,205,0));transition:transform .8s cubic-bezier(.5,0,.3,1),opacity .35s}
+/* In the dark, everything is dimmed by this layer; when the light is on, the layer with the hole takes over. */
+.show::before{content:"";position:absolute;inset:0;background:rgba(2,9,13,.9);opacity:0;transition:opacity .45s;z-index:1;pointer-events:none}
+.show.dim:not(.lit)::before{opacity:.93}.show.night:not(.lit)::before{opacity:1}
+.show.dim.lit .dark{opacity:1}
+.ask{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1cqw;font:400 7cqw/1 var(--title);color:var(--gold);opacity:0;pointer-events:none;transition:opacity .4s,transform 2.4s ease-out;transform:scale(.86)}
+.ask span+span{font-size:4cqw;color:var(--snow)}
+.asking .ask{opacity:1;transform:none}
+.fire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+/* The results, on the right */
+.results{position:absolute;left:50.5cqw;right:2cqw;top:10.8cqw;bottom:2.2cqw;display:grid;align-items:center;opacity:0;transform:translateX(5cqw);transition:.8s cubic-bezier(.2,.8,.3,1);pointer-events:none}
+.fit{display:grid;gap:1.1cqw;align-self:center;transform-origin:50% 0}
+.done .results{opacity:1;transform:none}
+.results h2{font:400 2.9cqw/1.1 var(--title);color:var(--gold);text-align:center;text-wrap:balance;overflow-wrap:anywhere}
+.results table{width:100%;border-collapse:collapse;table-layout:fixed;background:rgba(6,31,43,.9);border-radius:1cqw;overflow:hidden}
+.results td,.results th{padding:.28cqw .5cqw;text-align:center;font-size:1.7cqw;line-height:1.15}
+.results tr>:first-child{width:43%;text-align:left;padding-left:1.1cqw;font-size:1.35cqw;font-weight:400;color:var(--frost)}
+.results small{font-size:.86em;opacity:.75}.results small::before{content:"· "}
+.results thead th{padding-top:.7cqw;vertical-align:top}.results thead .face,.results thead .medal{display:inline-block;height:2.8cqw;margin:0 .2cqw;vertical-align:middle}
+.results thead span:last-child{display:block;font-size:1.3cqw;line-height:1.1;margin-top:.2cqw;overflow-wrap:anywhere}
+.results tbody tr{border-top:.08cqw solid rgba(159,196,190,.25)}
+.results tbody td{font-family:var(--num);font-weight:600}
+.results .big td{font-size:2.7cqw;color:var(--gold);line-height:1}.results .big th{font-size:1.7cqw;color:var(--snow);font-weight:600}
+.results ul{list-style:none;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.8cqw}
+.results li{background:rgba(6,31,43,.9);border-radius:.9cqw;padding:.6cqw .7cqw .7cqw;text-align:center;font-size:1.45cqw;line-height:1.15}
+.results li i{display:block;font-style:normal;font-size:2.1cqw;line-height:1.25}.results li em{font:600 2.2cqw/1 var(--num)}
+.results li span,.results li small{display:block;font-size:1.2cqw;color:var(--frost)}.results li small{opacity:.8}.results li small::before{content:none}
+.results li b{display:block;color:var(--gold);margin-top:.3cqw;overflow-wrap:anywhere}
+.results p{text-align:center;font-size:1.4cqw;color:var(--frost)}.results p b{color:var(--snow)}
+.replay{position:absolute;left:1.6cqw;top:9.6cqw;z-index:3;font-size:1.25cqw;color:var(--frost);border:.12cqw solid var(--frost);border-radius:.7cqw;padding:.35cqw 1cqw;opacity:0;pointer-events:none;transition:.4s;background:rgba(6,31,43,.6)}
+.done .replay{opacity:.75;pointer-events:auto}.done .replay:hover{opacity:1;color:var(--gold);border-color:var(--gold)}
+/* One after the other: the lines of the table, then the titles */
+.results tbody tr,.results li{opacity:0;transform:translateY(.8cqw);transition:.45s}
+.done .results tbody tr,.done .results li{opacity:1;transform:none}
+.results tr:nth-child(1){transition-delay:.5s}.results tr:nth-child(2){transition-delay:.7s}.results tr:nth-child(3){transition-delay:.85s}.results tr:nth-child(4){transition-delay:1s}.results tr:nth-child(5){transition-delay:1.15s}.results tr:nth-child(6){transition-delay:1.3s}.results tr:nth-child(7){transition-delay:1.45s}
+.results li:nth-child(1){transition-delay:1.8s}.results li:nth-child(2){transition-delay:2.1s}.results li:nth-child(3){transition-delay:2.4s}
+
+/* ---------- SMALL TOUCHES ON THE MAC ---------- */
+/* The Christmas cursor: a red arrow, and a red mitten on everything that can be clicked. */
+.mac,.mac *{cursor:url(media/cursor.png) 4 3,auto;cursor:-webkit-image-set(url(media/cursor.png) 1x,url(media/cursor-2x.png) 2x) 4 3,auto}
+.mac button:not(:disabled),.mac button:not(:disabled) *{cursor:url(media/hand.png) 16 3,pointer;cursor:-webkit-image-set(url(media/hand.png) 1x,url(media/hand-2x.png) 2x) 16 3,pointer}
+/* Squares and buttons pop out under the cursor. */
+.cell{transition:transform .2s cubic-bezier(.3,1.7,.5,1),background .15s,color .15s,box-shadow .2s;border-radius:.35cqw}
+.cell:hover:not(:disabled){transform:scale(1.13);z-index:2;box-shadow:0 .7cqw 1.8cqw rgba(0,0,0,.5),0 0 0 .22cqw #fff}
+.cell:active:not(:disabled){transform:scale(.96);transition-duration:.06s}
+.mac-btn,.host-btn,.replay{transition:transform .2s cubic-bezier(.3,1.7,.5,1),opacity .3s,box-shadow .2s}
+.mac-btn:hover{transform:translateY(-.3cqw) scale(1.04);box-shadow:0 .8cqw 1.8cqw rgba(0,0,0,.4)}.mac-btn:active{transform:scale(.97)}
+/* The squares arrive one by one when the game starts. */
+.fresh .cat,.fresh .cell{animation:cell-in .45s cubic-bezier(.2,1.3,.4,1) backwards;animation-delay:calc(var(--n,0)*45ms)}
+@keyframes cell-in{from{opacity:0;transform:scale(.6) translateY(1.5cqw)}}
+/* A question grows out of its square. */
+.opens .q-mid{transform-origin:var(--ox) var(--oy);animation:q-open .5s cubic-bezier(.2,1.15,.4,1) both}
+@keyframes q-open{from{opacity:0;transform:scale(.12)}}
+.opens .q-top,.opens .who,.opens .timer{animation:fade-in .5s .15s both}
+@keyframes fade-in{from{opacity:0}}
+.cell.just::after{animation:strike .5s .15s ease-out both}
+@keyframes strike{from{transform:rotate(-14deg) scaleX(0)}to{transform:rotate(-14deg)}}
+.pts.moved{display:inline-block;animation:pts .8s .2s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pts{35%{transform:scale(1.55);color:var(--gold)}}
+@media (prefers-reduced-motion:reduce){.fresh .cat,.fresh .cell,.opens *,.cell.just::after,.pts.moved,.pcat *,.out .pcat{animation:none!important}.out .pcat{opacity:1;transform:none}.cheer .up{transform:rotate(-24deg)}.cell,.mac-btn,.results,.results *{transition:none}}

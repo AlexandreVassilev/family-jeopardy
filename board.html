@@ -21,11 +21,13 @@
       the browser play sound (browsers block sound until someone clicks).
    2. The lobby: a QR code and a room code for the players, a small QR code for the host.
       After the lobby, a click on Loki (the last cat on the lights) shows both codes again.
-   3. The game: the board and ranking, the question, the answer, the final ranking.
+   3. The game: the board and ranking, the question, the answer.
+   4. The end: the podium show and the results (podium.js). board.html?podium=3 shows it without playing.
    The Mac speaks the language of the team whose turn it is.                      */
 import { roomRef, onValue, get, set, serverTimestamp, keepAwake, remember, now, act, loadBoard } from "./sync.js";
 import { randomCode, isCode, teamList, norm, picker, ranked, level, mixed, L, isUp, POINTS, T, FLAG, esc } from "./game.js";
 import { medal, catFace, sceneHTML, timer, paintTimers, confetti, setCalm } from "./draw.js";
+import { podiumHTML, playPodium, showResults, stopPodium, demoGame } from "./podium.js";
 
 const $ = id => document.getElementById(id);
 let code = null;        // this game's 4-letter room code
@@ -120,13 +122,20 @@ function macLobby() {
 /* ---------- 3. The game (from the mockup) ---------- */
 const getQ = (c, r) => B.Q[c + "-" + r] || { fr: "Question à venir", en: "Question coming soon", a: ["Réponse à venir", "Answer coming soon"], h: ["Indice à venir", "Hint coming soon"] };
 
+let scores = {};        // the points shown last time, to see which ones changed
 function macBoard() {
   const p = g.teams[picker(g)], t = T[p.lang], l = L(p.lang), CATS = B.CATS;
-  let grid = CATS.map(c => `<div class="cat">${c[l]}</div>`).join("");
-  POINTS.forEach((v, r) => CATS.forEach((c, i) => { grid += `<button class="cell" data-c="${i}" data-r="${r}" aria-label="${c[l]} ${v}" ${g.used[i + "-" + r] ? "disabled" : ""}>${v}</button>` }));
-  return `<div class="view board" lang="${p.lang}"><h1>Jeopardy</h1><p class="turn">${t.pickMac(esc(p.name))}${g.ending ? ` · <b>${t.lastRound}</b>` : ""}</p>
+  let grid = CATS.map((c, i) => `<div class="cat" style="--n:${i}">${c[l]}</div>`).join("");
+  POINTS.forEach((v, r) => CATS.forEach((c, i) => { grid += `<button class="cell" data-c="${i}" data-r="${r}" style="--n:${i + r + 2}" aria-label="${c[l]} ${v}" ${g.used[i + "-" + r] ? "disabled" : ""}>${v}</button>` }));
+  // Small animations: the squares arrive one by one at the start, the red line is drawn on the square just played,
+  // and a team's points jump when they change.
+  const fresh = !prev || prev.phase !== "play", last = prev?.cur && !g.cur ? `${prev.cur.c}-${prev.cur.r}` : "", was = id => (scores[id] ?? g.teams[id].score) !== g.teams[id].score;
+  if (last) grid = grid.replace(`class="cell" data-c="${prev.cur.c}" data-r="${prev.cur.r}"`, m => m.replace("cell", "cell just"));
+  const ranks = ranked(g).map(p => ({ ...p, moved: was(p.id) }));
+  scores = Object.fromEntries(ranks.map(p => [p.id, p.score]));
+  return `<div class="view board ${fresh ? "fresh" : ""}" lang="${p.lang}"><h1>Jeopardy</h1><p class="turn">${t.pickMac(esc(p.name))}${g.ending ? ` · <b>${t.lastRound}</b>` : ""}</p>
   <div class="grid" style="grid-template-columns:repeat(${CATS.length},minmax(0,1fr))">${grid}</div>
-  <ol class="rank">${ranked(g).map(p => `<li>${medal(level(g) ? 0 : p.rank)}${catFace(p.cat)}<span>${esc(p.name)}</span><span class="pts">${p.score}</span></li>`).join("")}</ol></div>`;
+  <ol class="rank">${ranks.map(p => `<li>${medal(level(g) ? 0 : p.rank)}${catFace(p.cat)}<span>${esc(p.name)}</span><span class="pts ${p.moved ? "moved" : ""}">${p.score}</span></li>`).join("")}</ol></div>`;
 }
 
 function macQuestion() {
@@ -146,32 +155,40 @@ function macQuestion() {
   const face = catFace(done ? g.teams[k.winner]?.cat : p.cat);
   const who = done ? (k.winner !== null ? t.wins(esc(g.teams[k.winner].name), k.value) : t.nobody)
     : k.tried.length ? `<span class="steal">${t.stealMac(n, k.value)}</span>` : t.answerMac(n);
-  return `<div class="view" lang="${p.lang}">${top}<div class="q-mid">${mid}</div>${up && !done ? `<p class="mac-now">${t.now}</p>` : `<p class="who">${face}${who}</p>`}${done ? "" : timer(k, now())}</div>`;
+  // A new question grows out of the square that was clicked.
+  const opens = prev?.phase === "play" && !prev.cur && !done, at = `--ox:${((k.c + .5) / B.CATS.length * 100).toFixed(1)}%;--oy:${20 + k.r * 14}%`;
+  return `<div class="view ${opens ? "opens" : ""}" style="${at}" lang="${p.lang}">${top}<div class="q-mid">${mid}</div>${up && !done ? `<p class="mac-now">${t.now}</p>` : `<p class="who">${face}${who}</p>`}${done ? "" : timer(k, now())}</div>`;
 }
 
-// The final ranking (step 5 turns it into a podium).
-function macEnd() {
-  return `<div class="view"><h1 style="font-size:6cqw;margin-top:2cqw">Jeopardy</h1><div class="choice">
-    <h2 class="final-h">Classement final<span lang="en">Final ranking</span></h2>
-    <ol class="final">${ranked(g).map(p => `<li>${medal(p.rank)}${catFace(p.cat)}<span>${esc(p.name)}</span><span class="pts">${p.score}</span></li>`).join("")}</ol></div></div>`;
+/* ---------- 4. The end ----------
+   The show runs once, when the last answer has just been closed. It must not restart each time something small
+   changes in the room, so we only draw it again if the teams or the scores are different. */
+let endKey = null;
+function renderEnd() {
+  const key = JSON.stringify([g.order, g.teams]); if (key === endKey) return;
+  const live = endKey === null && prev?.phase === "play"; endKey = key;
+  stopPodium(); $("macview").innerHTML = podiumHTML(g);
+  if (live) startShow(); else { showResults($("show")); setCalm(false) }   // after a reload: straight to the results
 }
+function startShow() { setCalm(true); playPodium($("show"), $("mac"), () => setCalm(false)) }
 
 let lastUp = false;
 function render() {
+  if (g.phase === "end") { setMusic(); renderEnd(); prev = g; return; }
+  if (endKey !== null) { stopPodium(); endKey = null }   // the host pressed Undo after the end
   setCalm(!!g.cur);       // Santa and the animals stop during a question
   setMusic();
   // Lobby only: the host's QR code is small and only shows after a click on "Host", so players don't scan it by mistake.
   const host = g.phase !== "lobby" ? "" : `<button class="host-btn" id="hostbtn">Host</button>
     ${showHost ? `<div class="host-qr"><div>${qrSVG(link("host.html"))}</div>Host</div>` : ""}`;
-  $("macview").innerHTML = (g.phase === "lobby" ? macLobby() : g.phase === "end" ? macEnd() : g.cur ? macQuestion() : macBoard()) + host;
+  $("macview").innerHTML = (g.phase === "lobby" ? macLobby() : g.cur ? macQuestion() : macBoard()) + host;
   if (g.cur?.phase === "reveal" && $("zoom")) setTimeout(() => $("zoom")?.classList.add("out"), 60);
   lastUp = isUp(g.cur, now());
   paintTimers(g.cur, now());
 
-  // Confetti when a team has just answered right, and when the game has just ended.
+  // Confetti when a team has just answered right.
   const big = innerWidth * .43;
   if (prev?.cur?.phase === "answer" && g.cur?.phase === "reveal" && g.cur.winner) confetti($("mac"), 90, big);
-  if (prev?.phase === "play" && g.phase === "end") { confetti($("mac"), 150, big); setTimeout(() => confetti($("mac"), 150, big), 900) }
   prev = g;
 }
 
@@ -192,7 +209,8 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") showCodes(fa
 document.addEventListener("click", e => {
   if (!$("qrpop").hidden) return showCodes(false);
   const b = e.target.closest("button");
-  if (!b && g && onLoki(e)) return showCodes(true);
+  if (b?.dataset.replay !== undefined) { $("macview").innerHTML = podiumHTML(g); return startShow(); }
+  if (!b && g && code && onLoki(e)) return showCodes(true);
   if (!b || b.disabled || !g) return;
   const d = b.dataset;
   if (d.c !== undefined) act(code, g.v, "pick", { c: +d.c, r: +d.r });
@@ -207,9 +225,10 @@ document.addEventListener("click", e => {
 })();
 
 $("scene").innerHTML = sceneHTML();
-setCalm(false);
 keepAwake();
-boot();
+const demo = new URLSearchParams(location.search).get("podium");
+if (demo === null) { setCalm(false); boot() }
+else { g = demoGame(+demo); $("macview").innerHTML = podiumHTML(g); startShow() }
 </script>
 </body>
 </html>

@@ -64,6 +64,11 @@ export function addTeam(g, id, name, lang, cat) {
 }
 
 const T_ = (g, id) => g.teams[id];
+/* Counters for the statistics on the final screen. They never change the score:
+   ok = right answers to its own questions, steals = right answers to other teams' questions, wrong = wrong answers,
+   missed = the value of the questions it got wrong, fast = its fastest right answer in milliseconds,
+   run / best = right answers in a row, now and at best, hints = hints used. */
+const stats = t => t.st = { ok: 0, steals: 0, wrong: 0, missed: 0, run: 0, best: 0, hints: 0, ...t.st };
 export const picker = g => g.order[g.turn % g.order.length];       // the id of the team whose turn it is to pick
 
 /* Timer: one end time, and every screen counts down to it. While paused we keep the time left instead. */
@@ -99,14 +104,17 @@ export const ACTIONS = {
     startTimer(g.cur, SECONDS[r], now);
     return true;
   },
-  right(g) {
+  right(g, { now }) {
     const k = g.cur; if (!k || k.phase !== "answer" || k.paused !== null) return false;
+    const s = stats(T_(g, k.player)), took = Math.max(1, Math.round(k.total * 1000 - msLeft(k, now)));
+    s[k.tried.length ? "steals" : "ok"]++; s.run++; s.best = Math.max(s.best, s.run); s.fast = Math.min(s.fast || took, took);
     T_(g, k.player).score += k.value; k.winner = k.player; k.phase = "reveal";
     return true;
   },
   // Wrong: a random team that hasn't tried yet gets 30 seconds to steal. Everyone wrong: nobody scores.
   wrong(g, { now }) {
     const k = g.cur; if (!k || k.phase !== "answer" || k.paused !== null) return false;
+    const s = stats(T_(g, k.player)); s.wrong++; s.missed += k.value; s.run = 0;
     k.tried.push(k.player);
     const left = g.order.filter(id => !k.tried.includes(id));
     if (!left.length) { k.phase = "reveal"; return true }
@@ -118,7 +126,7 @@ export const ACTIONS = {
   // A hint costs 100 points, or nothing at 0.
   hint(g, { now }) {
     if (!canHint(g, now)) return false;
-    const p = T_(g, g.cur.player); p.hints--; p.score = Math.max(0, p.score - 100); g.cur.hint = true;
+    const p = T_(g, g.cur.player); p.hints--; p.score = Math.max(0, p.score - 100); g.cur.hint = true; stats(p).hints++;
     return true;
   },
   // Pause and resume. While paused we keep the time left; when resuming, a new end time.

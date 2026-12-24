@@ -34,7 +34,7 @@ Shared files: `game.js` (rules), `sync.js` (Firebase), `style.css`, `questions-1
    - Wrong: a random team that has not tried yet gets 30 seconds to steal.
    - Everyone wrong: nobody scores.
 4. **Answer.** The Mac shows the answer until the host presses "Back to the board". The square is then crossed out in red and cannot be opened again.
-5. **End.** When every square is used, the Mac shows a final podium. The host can also end the game early, but only after a full round, so every team has had the same number of picks. If he presses "End game" in the middle of a round, the game finishes that round first.
+5. **End.** When every square is used, the Mac shows the podium show (`podium.js`): a spotlight finds the third place (left), the second (right), then the winner with a crown, confetti and fireworks. Each team is shown by its cat. Then the results appear on the right: points, right answers, steals, mistakes, points missed, fastest answer, best streak and up to three fun titles. Teams with the same score share a place and appear together. After a reload the results show at once; "Replay" plays the show again. `board.html?podium=3` plays it with invented teams (2 to 8) and saves nothing. The host can also end the game early, but only after a full round, so every team has had the same number of picks. If he presses "End game" in the middle of a round, the game finishes that round first.
 
 ## Rules
 - Time to answer: 60 s for 100 and 200, 90 s for 300 and 400, 120 s for 500. Steals: 30 s.
@@ -84,4 +84,8 @@ Shared files: `game.js` (rules), `sync.js` (Firebase), `style.css`, `questions-1
 2. **Lobby.** QR codes, languages, team names, random order.
 3. **Full game** with the questions from the mockup: board, question, host phone, player phones, timers, pause, steals, hints, undo, languages, rules page, and the Christmas look from the mockup.
 4. **Real questions**, pictures and sounds.
-5. **Fun extras**: sound effects and the final podium.
+5. **Fun extras**: the final podium (done). Sound effects (not done).
+
+## Statistics and small touches
+- `game.js` keeps counters for each team in `st` (right answers, steals, mistakes, points missed, fastest answer, streaks, hints). They are only shown at the end and never change a score. Undo restores them too.
+- The Mac has a Christmas cursor (`media/cursor*.png`, `media/hand*.png`), squares pop out under it, and a question grows out of its square.
