@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sync test</title>
+<style>
+  /* Same colours as the mockup, nothing fancy. */
+  body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;
+       background:#0e3b38;color:#f5f2e9;font-family:system-ui,sans-serif;text-align:center}
+  #score{font-size:120px;font-weight:700;color:#ffc94d;line-height:1}
+  button{font:600 24px system-ui,sans-serif;padding:18px 36px;border:0;border-radius:14px;cursor:pointer}
+  #plus{background:#2f9e5b;color:#fff}
+  #reset{background:none;color:#a3cbc1;font-size:16px;text-decoration:underline}
+  #status{font-size:16px;color:#a3cbc1}
+</style>
+</head>
+<body>
+  <p id="status">Connecting…</p>
+  <div id="score">–</div>
+  <button id="plus">+100</button>
+  <button id="reset">Reset to 0</button>
+
+<script type="module">
+/* The bare sync test: one score, stored in Firebase at rooms/TEST/score.
+   Every open copy of this page shows the same number and updates live. */
+import { roomRef, watchConnection, onValue, set, runTransaction } from "./sync.js";
+
+const scoreRef = roomRef("TEST", "score");
+
+// 1. Whenever the score changes in the database (from any device), show it here.
+onValue(scoreRef, snap => {
+  document.getElementById("score").textContent = snap.val() ?? 0;
+});
+
+// 2. The +100 button. A "transaction" reads the current value and adds 100 in one go,
+//    so two devices pressing at the same moment both count, instead of overwriting each other.
+document.getElementById("plus").onclick = () =>
+  runTransaction(scoreRef, current => (current || 0) + 100);
+
+// 3. The reset button puts the score back to 0.
+document.getElementById("reset").onclick = () => set(scoreRef, 0);
+
+// 4. A small line at the top says whether this device is connected.
+watchConnection(ok => {
+  document.getElementById("status").textContent = ok ? "🟢 Connected" : "🔴 Not connected";
+});
+</script>
+</body>
+</html>
