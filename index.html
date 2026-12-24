@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jeopardy</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/limelight@5/latin-400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/latin-400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/latin-600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/latin-600.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="phone" id="phone"></div>
+
+<script type="module">
+/* ===================== index.html: a player's phone =====================
+   1. Join: game code (filled in by the QR code), French or English, team name.
+   2. Then: "You're in!", and after Start, the team's place in the playing order.
+   The phone remembers its team, so locking, reloading or losing the connection
+   brings it back to the same team. If it forgot, the player picks the team from a list. */
+import { roomRef, onValue, get, push, runTransaction, watchConnection, keepAwake, remember } from "./sync.js";
+import { isCode, cleanName, teamList, addTeam, T, FLAG, esc } from "./game.js";
+
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+let code = (params.get("room") || "").toUpperCase();    // the room code from the QR code
+let room;                     // everything Firebase knows about the room (undefined = not loaded yet)
+let teamId = null;            // which team this phone belongs to
+let stopListening = null;
+// Before joining, the language comes from the last choice on this phone, or the phone's own language.
+let lang = remember.get("lang") || (navigator.language.startsWith("fr") ? "fr" : "en");
+let draft = { code: isCode(code) ? code : "", name: "" };   // what the player is typing
+let picking = false;          // showing the "pick your team" list?
+let err = "";                 // a message in red, like "That name is already taken."
+let online = true, shown = "";
+
+/* Connects to a room and redraws the phone whenever it changes. */
+function listen(c) {
+  if (stopListening) stopListening();
+  code = c; room = undefined;
+  teamId = remember.get("team-" + code);          // this phone's team in this room, if it has one
+  stopListening = onValue(roomRef(code), snap => {
+    room = snap.val();
+    if (room === null) err = T[lang].noRoom;      // a wrong or very old code
+    render();
+  });
+}
+
+/* Chooses which screen to show. Returns a short name for the screen and its HTML. */
+function screen() {
+  if (room === undefined && isCode(code)) return ["wait", `<div class="p-main"><p>…</p></div>`];
+  const mine = teamId && room?.teams?.[teamId];
+  if (teamId && room && !mine) { teamId = null; remember.set("team-" + code, null); }   // the host removed this team
+
+  if (mine) {
+    // Joined: the phone now speaks the team's language.
+    const t = T[mine.lang];
+    const place = room.phase === "lobby" ? t.ready : t.position(room.order.indexOf(teamId) + 1);
+    return ["in", `<div class="p-main"><p class="p-name">${esc(mine.name)}</p><p class="p-rank">${place}</p><p>${t.wait4}</p></div>`];
+  }
+
+  const t = T[lang], teams = teamList(room);
+  // The game has started, or the player said "Already joined?": pick the team from a list.
+  if (room && (room.phase !== "lobby" || picking) && teams.length) {
+    return ["pick", `<div class="join"><h2>Jeopardy</h2>${room.phase !== "lobby" ? `<p class="lab" style="text-align:center">${t.started}</p>` : ""}
+      <p class="lab" style="text-align:center">${t.whichTeam}</p>
+      <div class="pick-list">${teams.map(x => `<button data-team="${x.id}">${esc(x.name)} ${FLAG[x.lang]}</button>`).join("")}</div>
+      ${room.phase === "lobby" ? `<button class="link center" data-do="back">${t.newTeam}</button>` : ""}</div>`];
+  }
+
+  // The join form. The room code box is already filled in when the player came from the QR code.
+  const flag = (l, f, n) => `<button data-lang="${l}" aria-pressed="${lang === l}"><span class="f">${f}</span>${n}</button>`;
+  return ["join", `<div class="join"><h2>Jeopardy</h2>
+    <div><p class="lab">${t.lang}</p><div class="flags">${flag("fr", "🇫🇷", "Français")}${flag("en", "🇬🇧", "English")}</div></div>
+    <div><label for="code">${t.room}</label><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" value="${esc(draft.code)}"></div>
+    <div><label for="name">${t.name}</label><input id="name" maxlength="18" autocomplete="off" value="${esc(draft.name)}"></div>
+    <p class="err">${err}</p>
+    <button class="go" id="join">${t.join}</button>
+    ${teams.length ? `<button class="link center" data-do="pick">${t.already}</button>` : ""}</div>`];
+}
+
+/* Draws the screen. While the player is typing in the join form we leave it alone,
+   so another team joining doesn't wipe out what they are typing. */
+function render(force) {
+  const [name, html] = screen();
+  if (name === "join" && shown === "join" && !force) return;
+  shown = name;
+  const mine = teamId && room?.teams?.[teamId];
+  document.documentElement.lang = mine ? mine.lang : lang;
+  $("phone").innerHTML = html + (online ? "" : `<p class="status">${T[mine ? mine.lang : lang].offline}</p>`);
+  if (name === "join") checkJoin();
+}
+
+// The Join button only works with a 4-letter code and a name.
+const checkJoin = () => { $("join").disabled = !(isCode(draft.code) && cleanName(draft.name)); };
+
+/* Joins: adds the team to the room in one safe step (a "transaction"), so two phones
+   joining at the same moment can't get in each other's way, and a double tap counts once. */
+async function join() {
+  $("join").disabled = true;
+  const name = cleanName(draft.name);
+  // A different code was typed: check that the room exists, then connect to it.
+  if (draft.code !== code || room === undefined) {
+    if (!(await get(roomRef(draft.code))).exists()) { err = T[lang].noRoom; return render(true); }
+    history.replaceState(null, "", "?room=" + draft.code);   // so a reload keeps the room
+    listen(draft.code);
+  }
+  const id = push(roomRef(code, "teams")).key;              // a new, unique id for this team
+  let why = "";
+  const res = await runTransaction(roomRef(code), r => {
+    if (!r) return r;                                        // not loaded yet: Firebase tries again
+    why = addTeam(r, id, name, lang);
+    return why ? undefined : r;                              // undefined = "don't change anything"
+  });
+  if (res.snapshot.val()?.teams?.[id]) { teamId = id; remember.set("team-" + code, id); err = ""; }
+  else err = T[lang][why || "noRoom"];
+  render(true);
+}
+
+/* Every tap and key press on the phone comes through here. */
+document.addEventListener("input", e => {
+  if (e.target.id === "code") { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, ""); draft.code = e.target.value; }
+  if (e.target.id === "name") draft.name = e.target.value;
+  if (shown === "join") checkJoin();
+});
+document.addEventListener("keydown", e => { if (e.key === "Enter" && shown === "join" && !$("join").disabled) join(); });
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  const d = b.dataset;
+  if (d.lang) { lang = d.lang; remember.set("lang", lang); err = ""; }
+  else if (d.team) { teamId = d.team; remember.set("team-" + code, teamId); }   // "this is my team"
+  else if (d.do === "pick") picking = true;
+  else if (d.do === "back") picking = false;
+  else if (b.id === "join") return join();
+  render(true);
+});
+
+watchConnection(ok => { online = ok; render(true); });
+keepAwake();
+if (isCode(code)) listen(code); else render(true);
+</script>
+</body>
+</html>

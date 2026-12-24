@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jeopardy · Host</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/limelight@5/latin-400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/latin-400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/latin-600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/latin-600.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="phone host" id="host"></div>
+
+<script type="module">
+/* ===================== host.html: the host's phone (in English) =====================
+   In the lobby: see who joined, remove a team that joined by mistake, press Start.
+   After Start: see the playing order. (Judging the answers is step 3.)            */
+import { roomRef, onValue, remove, runTransaction, watchConnection, keepAwake } from "./sync.js";
+import { isCode, teamList, startGame, MIN_TEAMS, MAX_TEAMS, FLAG, esc } from "./game.js";
+
+const $ = id => document.getElementById(id);
+const code = (new URLSearchParams(location.search).get("room") || "").toUpperCase();  // from the QR code
+let room;            // everything Firebase knows about the room (undefined = not loaded yet)
+let online = true;
+
+function render() {
+  const bar = `<div class="bar"><span>Host</span><span>Room <b>${code}</b></span></div>`;
+  const status = online ? "" : `<p class="status">No connection…</p>`;
+  if (!isCode(code) || room === null) {
+    $("host").innerHTML = `<div class="p-main"><p>Open this page by scanning the <b>Host</b> QR code on the Mac.</p></div>`;
+    return;
+  }
+  if (room === undefined) { $("host").innerHTML = bar + `<div class="p-main"><p>Connecting…</p></div>`; return; }
+
+  const teams = teamList(room);
+  if (room.phase === "lobby") {
+    const n = teams.length;
+    $("host").innerHTML = bar + `<div class="p-main">
+      <p class="p-score">${n}</p><p>${n === 1 ? "team has" : "teams have"} joined${n >= MAX_TEAMS ? " (that's the maximum)" : ""}.</p>
+      <ul class="host-teams">${teams.map(t => `<li><span>${esc(t.name)}</span>${FLAG[t.lang]}<button data-remove="${t.id}">Remove</button></li>`).join("")}</ul></div>
+      <button class="go" id="start" ${n < MIN_TEAMS ? "disabled" : ""}>Start the game</button>
+      ${n < MIN_TEAMS ? `<p class="status" style="margin-top:8px">At least ${MIN_TEAMS} teams are needed.</p>` : ""}${status}`;
+    $("start").onclick = start;
+    document.querySelectorAll("[data-remove]").forEach(b => b.onclick = () => removeTeam(b.dataset.remove));
+  } else {
+    const byId = Object.fromEntries(teams.map(t => [t.id, t]));
+    $("host").innerHTML = bar + `<div class="p-main"><p class="p-name">Playing order</p>
+      <ol class="host-order">${room.order.filter(id => byId[id]).map(id => `<li>${esc(byId[id].name)} ${FLAG[byId[id].lang]}</li>`).join("")}</ol>
+      <p class="status">The board, judging and timers come in step 3.</p></div>${status}`;
+  }
+}
+
+/* Start: draws the playing order and starts the game, in one safe step (a "transaction").
+   If the button is tapped twice, the second tap sees the game has already started and does nothing. */
+function start() {
+  runTransaction(roomRef(code), r => {
+    if (!r) return r;                     // not loaded yet: Firebase will try again with the real data
+    return startGame(r) ? undefined : r;  // undefined = "don't change anything"
+  });
+}
+
+function removeTeam(id) {
+  const t = room.teams[id];
+  if (t && confirm(`Remove "${t.name}" from the game?`)) remove(roomRef(code, `teams/${id}`));
+}
+
+if (isCode(code)) onValue(roomRef(code), snap => { room = snap.val(); render(); });
+watchConnection(ok => { online = ok; if (room !== undefined) render(); });
+keepAwake();
+render();
+</script>
+</body>
+</html>

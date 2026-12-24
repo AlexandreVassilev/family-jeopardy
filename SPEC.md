@@ -63,6 +63,7 @@ Shared files: `game.js` (rules), `sync.js` (Firebase), `style.css`, `questions-1
 - Timers: store one end time in the database and let each device count down to it. Correct for clock differences with Firebase's `.info/serverTimeOffset`.
 - A phone that locks, reloads or loses its connection comes back to the same team and score. Keep the screens awake where the browser allows it.
 - Reloading the Mac does not lose the game.
+- Save and continue later: the game is always saved. When I open `board.html` again, even days later, it offers "Continue the last game" or "New game". Scores, used squares, hints and the playing order are all kept. Phones reconnect to their team by themselves. If a phone has forgotten its team, the player can pick it from a list.
 - Two quick taps on right or wrong count once.
 - Browsers block sound until someone clicks, so the Start button on the Mac must unlock it.
 - Database rules: access only inside one room, no listing of rooms, and no access to anything else.
@@ -72,12 +73,12 @@ Shared files: `game.js` (rules), `sync.js` (Firebase), `style.css`, `questions-1
 - Two boards: `questions-1.js` and `questions-2.js`, chosen in the lobby. The number of categories can change.
 - Each question has French and English text, an answer in both languages, an optional hint in both languages, and optional media: up to three emojis, a picture, a zoomed-in picture, or a sound.
 - Zoomed-in pictures start close up and zoom out when the answer is shown.
-- Board 1 categories: Cinéma, Arts, Animaux, Gastronomie, Alcool, Véhicules, Jeux vidéo, YouTube, Culture générale, Noël, Histoire, Livres. That makes 60 squares, so 2, 3, 4, 5 or 6 teams all get the same number of picks.
-- Use the sample questions from the mockup for now. The real ones will come later as a finished file.
+- Board 1 categories: Cinéma, Arts, Animaux, Gastronomie, Alcool, Véhicules, Jeux vidéo, YouTube, Histoire, Géographie, Sciences, Noël. That makes 60 squares, so 2, 3, 4, 5 or 6 teams all get the same number of picks.
+- Use the questions from the mockup for now. The final file, `questions-1.js`, will come later.
 
 ## Steps
 1. **Sync test.** Set up GitHub Pages and Firebase. Make one bare page where a button on my phone changes a score in two windows on my Mac. Nothing else.
 2. **Lobby.** QR codes, languages, team names, random order.
-3. **Full game** with the sample questions: board, question, host phone, player phones, timers, pause, steals, hints, undo, languages, rules page, and the Christmas look from the mockup.
+3. **Full game** with the questions from the mockup: board, question, host phone, player phones, timers, pause, steals, hints, undo, languages, rules page, and the Christmas look from the mockup.
 4. **Real questions**, pictures and sounds.
 5. **Fun extras**: sound effects and the final podium.
