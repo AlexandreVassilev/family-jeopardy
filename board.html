@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="mac" id="mac"><div class="scene" id="scene"></div><div id="macview"></div></div>
+<div class="mac" id="mac"><div class="scene" id="scene"></div><div id="macview"></div><div class="qr-pop" id="qrpop" hidden></div></div>
 
 <!-- Makes real QR codes. It adds a function called qrcode() to the page. -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/2.0.4/qrcode.js"></script>
@@ -20,6 +20,7 @@
    1. When it opens: "Continue the last game" or "New game". That click also lets
       the browser play sound (browsers block sound until someone clicks).
    2. The lobby: a QR code and a room code for the players, a small QR code for the host.
+      After the lobby, a click on Loki (the last cat on the lights) shows both codes again.
    3. The game: the board and ranking, the question, the answer, the final ranking.
    The Mac speaks the language of the team whose turn it is.                      */
 import { roomRef, onValue, get, set, serverTimestamp, keepAwake, remember, now, act, loadBoard } from "./sync.js";
@@ -159,8 +160,8 @@ let lastUp = false;
 function render() {
   setCalm(!!g.cur);       // Santa and the animals stop during a question
   setMusic();
-  // The host's QR code is small and only shows after a click on "Host", so players don't scan it by mistake.
-  const host = g.cur ? "" : `<button class="host-btn" id="hostbtn">Host</button>
+  // Lobby only: the host's QR code is small and only shows after a click on "Host", so players don't scan it by mistake.
+  const host = g.phase !== "lobby" ? "" : `<button class="host-btn" id="hostbtn">Host</button>
     ${showHost ? `<div class="host-qr"><div>${qrSVG(link("host.html"))}</div>Host</div>` : ""}`;
   $("macview").innerHTML = (g.phase === "lobby" ? macLobby() : g.phase === "end" ? macEnd() : g.cur ? macQuestion() : macBoard()) + host;
   if (g.cur?.phase === "reveal" && $("zoom")) setTimeout(() => $("zoom")?.classList.add("out"), 60);
@@ -174,9 +175,25 @@ function render() {
   prev = g;
 }
 
+/* The hidden QR codes: a click on Loki, the last cat on the lights, shows both codes in case
+   someone gets disconnected. Another click anywhere, or Esc, closes them. */
+function onLoki(e) {
+  const r = [...document.querySelectorAll(".cat-on-wire")].at(-1)?.getBoundingClientRect();
+  return r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+}
+function showCodes(on) {
+  $("qrpop").hidden = !on;
+  $("qrpop").innerHTML = on ? `<div class="qr-card"><div><div class="qr">${qrSVG(link("index.html"))}</div><h2>Joueurs · Players</h2><p>${code}</p></div>
+    <div><div class="qr">${qrSVG(link("host.html"))}</div><h2>Host</h2><p>Animateur</p></div></div>` : "";
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape") showCodes(false) });
+
 /* Clicks on the Mac: a square on the board (the host clicks it), the Host button, the board choice. */
 document.addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b || b.disabled || !g) return;
+  if (!$("qrpop").hidden) return showCodes(false);
+  const b = e.target.closest("button");
+  if (!b && g && onLoki(e)) return showCodes(true);
+  if (!b || b.disabled || !g) return;
   const d = b.dataset;
   if (d.c !== undefined) act(code, g.v, "pick", { c: +d.c, r: +d.r });
   else if (b.id === "hostbtn") { showHost = !showHost; render() }

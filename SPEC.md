@@ -22,7 +22,7 @@ A Jeopardy-style quiz for a family evening. One Mac shows the board, the host ju
 | `host.html` | Host's phone | Team, category, points, answer, right, wrong, hint, undo, timer |
 | `index.html` | Players' phones | Join with a language and a team name, then score, medal, rank, gap, hints left, timer, rules |
 
-Everything is one website with three addresses. The Mac opens `board.html`. Players scan the QR code on the Mac, which opens `index.html` with the room code already filled in. The host opens `host.html` from a second, smaller QR code that the Mac shows only when he clicks "Host".
+Everything is one website with three addresses. The Mac opens `board.html`. Players scan the QR code on the Mac, which opens `index.html` with the room code already filled in. The host opens `host.html` from a second, smaller QR code that the Mac shows only when he clicks "Host". The "Host" button exists only in the lobby. After that, a click on Loki (the last cat on the lights, on the right) opens a pop-up with both QR codes, in case someone gets disconnected. Another click or Esc closes it. The timer keeps running, so the host can pause first.
 
 Shared files: `game.js` (rules), `sync.js` (Firebase), `style.css`, `questions-1.js`, `questions-2.js`, and a `media/` folder for pictures and sounds.
 
