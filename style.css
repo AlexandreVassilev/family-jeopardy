@@ -397,3 +397,13 @@ html:has(.phone){background:var(--pine)}
 .pts.moved{display:inline-block;animation:pts .8s .2s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pts{35%{transform:scale(1.55);color:var(--gold)}}
 @media (prefers-reduced-motion:reduce){.fresh .cat,.fresh .cell,.opens *,.cell.just::after,.pts.moved,.pcat *,.out .pcat{animation:none!important}.out .pcat{opacity:1;transform:none}.cheer .up{transform:rotate(-24deg)}.cell,.mac-btn,.results,.results *{transition:none}}
+
+/* ---------- FULL SCREEN ---------- */
+/* With its name on the first screens; only a small icon in the corner during the game. */
+.full-btn{position:absolute;left:1cqw;bottom:.8cqw;z-index:3;display:flex;align-items:center;gap:.7cqw;color:var(--snow);background:rgba(6,31,43,.85);border:.12cqw solid var(--frost);border-radius:.8cqw;padding:.45cqw;opacity:.6;transition:transform .2s cubic-bezier(.3,1.7,.5,1),opacity .3s}
+.full-btn[hidden]{display:none}
+.full-btn svg{width:1.7cqw;height:1.7cqw;display:block}.full-btn span{display:none;font-size:1.4cqw;font-weight:600}
+.full-btn:hover{opacity:1;transform:scale(1.08);color:var(--gold)}
+#macview:has(.choice,.lobby)~.full-btn{opacity:1;padding:.6cqw 1.2cqw}#macview:has(.choice,.lobby)~.full-btn span{display:inline}
+.show~.full-btn,#macview:has(.show:not(.done))~.full-btn{opacity:0;pointer-events:none}
+.mac-btn.sure{border-color:var(--berry);background:var(--berry);color:#fff}

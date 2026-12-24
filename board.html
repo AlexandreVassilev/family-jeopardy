@@ -11,7 +11,8 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="mac" id="mac"><div class="scene" id="scene"></div><div id="macview"></div><div class="qr-pop" id="qrpop" hidden></div></div>
+<div class="mac" id="mac"><div class="scene" id="scene"></div><div id="macview"></div><div class="qr-pop" id="qrpop" hidden></div>
+<button class="full-btn" id="full" title="Full screen (F)" aria-label="Full screen · Plein écran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Full screen · Plein écran</span></button></div>
 
 <!-- Makes real QR codes. It adds a function called qrcode() to the page. -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/2.0.4/qrcode.js"></script>
@@ -74,8 +75,10 @@ async function boot() {
     <button class="mac-btn ${last ? "ghost" : ""}" id="new">New game<span lang="fr">Nouvelle partie</span></button></div></div>`;
 
   if (last) $("continue").onclick = () => { unlockSound(); open(saved) };
+  // With a game still saved, "New game" asks for a second click. (A browser pop-up would close full screen.)
+  let sure = !last;
   $("new").onclick = () => {
-    if (last && !confirm("Start a new game? You won't be able to come back to the last one.")) return;
+    if (!sure) { sure = true; $("new").classList.add("sure"); $("new").innerHTML = `Click again to start<span>The last game will be lost · <span lang="fr">La dernière partie sera perdue</span></span>`; return; }
     unlockSound(); create();
   };
 }
@@ -191,6 +194,20 @@ function render() {
   if (prev?.cur?.phase === "answer" && g.cur?.phase === "reveal" && g.cur.winner) confetti($("mac"), 90, big);
   prev = g;
 }
+
+/* ---------- Full screen ----------
+   Hides the browser's tabs and address bar. The button disappears while full screen is on; Esc leaves it.
+   The F key does the same. */
+const page = document.documentElement, isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const canFull = page.requestFullscreen || page.webkitRequestFullscreen;
+async function toggleFull() {
+  try { isFull() ? await (document.exitFullscreen || document.webkitExitFullscreen).call(document) : await canFull.call(page) } catch {}
+}
+const showFull = () => { $("full").hidden = !canFull || isFull() };
+for (const e of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(e, showFull);
+$("full").onclick = e => { e.stopPropagation(); e.currentTarget.blur(); toggleFull() };
+document.addEventListener("keydown", e => { if (canFull && e.key.toLowerCase() === "f" && !e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat) toggleFull() });
+showFull();
 
 /* The hidden QR codes: a click on Loki, the last cat on the lights, shows both codes in case
    someone gets disconnected. Another click anywhere, or Esc, closes them. */

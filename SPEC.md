@@ -89,3 +89,4 @@ Shared files: `game.js` (rules), `sync.js` (Firebase), `style.css`, `questions-1
 ## Statistics and small touches
 - `game.js` keeps counters for each team in `st` (right answers, steals, mistakes, points missed, fastest answer, streaks, hints). They are only shown at the end and never change a score. Undo restores them too.
 - The Mac has a Christmas cursor (`media/cursor*.png`, `media/hand*.png`), squares pop out under it, and a question grows out of its square.
+- Full screen: a button at the bottom left of the Mac page (or the F key) hides the browser's bars. It disappears while full screen is on; Esc leaves it. Never use `alert` or `confirm` on the Mac page, because they close full screen: "New game" asks for a second click instead.
