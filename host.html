@@ -20,7 +20,7 @@
    Also: music on/off, correcting scores by hand, ending the game, the rules in both languages. */
 import { roomRef, onValue, set, remove, watchConnection, keepAwake, now, act, undo, watchLastUndo, loadBoard } from "./sync.js";
 import { isCode, teamList, norm, picker, ranked, canHint, isUp, MIN_TEAMS, MAX_TEAMS, FLAG, esc } from "./game.js";
-import { timer, paintTimers, rulesPage } from "./draw.js";
+import { catFace, timer, paintTimers, rulesPage } from "./draw.js";
 
 const $ = id => document.getElementById(id);
 const code = (new URLSearchParams(location.search).get("room") || "").toUpperCase();  // from the QR code
@@ -37,7 +37,7 @@ function lobby() {
   const teams = teamList(g), n = teams.length;
   return `<div class="p-main">
     <p class="p-score">${n}</p><p>${n === 1 ? "team has" : "teams have"} joined${n >= MAX_TEAMS ? " (that's the maximum)" : ""}.</p>
-    <ul class="host-teams">${teams.map(t => `<li><span>${esc(t.name)}</span>${FLAG[t.lang]}<button data-remove="${t.id}">Remove</button></li>`).join("")}</ul></div>
+    <ul class="host-teams">${teams.map(t => `<li>${catFace(t.cat)}<span>${esc(t.name)}</span>${FLAG[t.lang]}<button data-remove="${t.id}">Remove</button></li>`).join("")}</ul></div>
     <button class="go" data-do="start" ${n < MIN_TEAMS ? "disabled" : ""}>Start the game</button>
     ${n < MIN_TEAMS ? `<p class="status" style="margin-top:8px">At least ${MIN_TEAMS} teams are needed.</p>` : ""}`;
 }

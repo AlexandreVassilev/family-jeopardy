@@ -34,16 +34,19 @@ const tree=(x,b,s)=>`<g transform="translate(${x} ${b}) scale(${s})"><path d="M-
 <path d="M0-36L6-23l-3 1.500-3-1.500-3 1.500L-6-23z" fill="#fff" opacity=".0"/><path d="M0-36l2.600 5.600L0-29l-2.600-1.400z" fill="#fff"/><path d="M-6-23l3-.6 3 1.500 3-1.500 3 .6 .6 1.300-3 .4-3.600 1-3.600-1-3-.4zM-8.500-13l4-.6 4.500 1.600 4.500-1.600 4 .6.6 1.400-4 .4L0-10l-5.100-1.200-4-.4z" fill="#fff" opacity=".9"/>
 <path d="M0-41l1.200 2.700 3 .3-2.200 2 .6 2.900L0-34.600l-2.600 1.500.6-2.900-2.200-2 3-.3z" fill="#ffc94d"/>${[[-3,-18,0],[3,-17,1],[-6,-7,2],[0,-8,0],[6,-6,3],[0,-26,1]].map(([a,c,l],i)=>`<circle class="twinkle" style="animation-delay:-${i*.5}s" cx="${a}" cy="${c}" r=".95" fill="${LIGHTS[l]}"/>`).join("")}</g>`;
 const legs=(list,c)=>list.map(([x,y,w,h,k])=>`<path class="leg ${k}" d="M${x} ${y}h${w}l-${w*.12} ${h-3}q${w*.35} .5 ${w*.35} 3h-${w*1.05}z" fill="${c}"/>`).join("");
-/* A bearded collie: long grey and white coat, hair over the eyes. */
+/* Lily, the bearded collie: long black and white coat, hair over the eyes. */
 export const BEARDIE=`<svg viewBox="0 0 98 62">${legs([[24,38,9,21,"b"],[56,38,9,21,""]],"#c6cfd3")}
-<path d="M14 24Q3 25 1 40l4-1 1 6 4-4 3 5 6-14z" fill="#7b868f"/><path d="M1 40l4-1 1 6 4-4 1-5-7-3z" fill="#fff"/>
-<path d="M10 28Q12 16 30 14.500 50 13 64 17L69 40l-3 8-4-5-3 7-4-6-4 7-4-6-4 7-4-6-4 6-4-6-4 6-4-7-4 6-4-7-3 5Q7 39 10 28z" fill="#7b868f"/>
-<path d="M17 21q-3 9-1 19M25 18q-3 12 0 25M34 17q-2 13 1 28M43 16q-1 14 1 28M52 17q0 13 1 27" stroke="#a4afb6" stroke-width="1.700" fill="none" stroke-linecap="round"/><path d="M21 20q-3 11 0 22M30 18q-2 12 0 26M39 17q-1 13 0 28M48 17q0 13 1 27" stroke="#5d676f" stroke-width="1.300" fill="none" stroke-linecap="round"/>
+<path d="M14 24Q3 25 1 40l4-1 1 6 4-4 3 5 6-14z" fill="#2b2d32"/><path d="M1 40l4-1 1 6 4-4 1-5-7-3z" fill="#fff"/>
+<path d="M10 28Q12 16 30 14.500 50 13 64 17L69 40l-3 8-4-5-3 7-4-6-4 7-4-6-4 7-4-6-4 6-4-6-4 6-4-7-4 6-4-7-3 5Q7 39 10 28z" fill="#2b2d32"/>
+<path d="M17 21q-3 9-1 19M25 18q-3 12 0 25M34 17q-2 13 1 28M43 16q-1 14 1 28M52 17q0 13 1 27" stroke="#555a63" stroke-width="1.700" fill="none" stroke-linecap="round"/><path d="M21 20q-3 11 0 22M30 18q-2 12 0 26M39 17q-1 13 0 28M48 17q0 13 1 27" stroke="#15161a" stroke-width="1.300" fill="none" stroke-linecap="round"/>
 <path d="M58 17q10 0 13 10l1 15-4 7-3-6-4 7-3-8q-4-13 0-25z" fill="#fff"/><path d="M62 24q-1 9 1 18M67 27q0 8 0 14" stroke="#d3dbde" stroke-width="1.200" fill="none"/>
-<circle cx="74" cy="16" r="11.500" fill="#7b868f"/><path d="M73 6q8-1 12 6l7 5q4 3 1 7l-2 5-3-2-2 6-4-4-3 5-4-5q-4-10-2-23z" fill="#fff"/><path d="M79 25l-1 6M84 25l0 6M88 24l1 4" stroke="#d3dbde" stroke-width="1.200"/>
-<path d="M67 6q-8 8-5 23l4-3 2 5q6-11 4-21z" fill="#5d676f"/><path d="M69 5q9-5 17 6l-2 6-3-3-2 5-3-4-3 5-3-6z" fill="#98a3ab"/><path d="M74 6l1 9M79 8l1 7" stroke="#7b868f" stroke-width="1"/>
+<circle cx="74" cy="16" r="11.500" fill="#2b2d32"/><path d="M73 6q8-1 12 6l7 5q4 3 1 7l-2 5-3-2-2 6-4-4-3 5-4-5q-4-10-2-23z" fill="#fff"/><path d="M79 25l-1 6M84 25l0 6M88 24l1 4" stroke="#d3dbde" stroke-width="1.200"/>
+<path d="M67 6q-8 8-5 23l4-3 2 5q6-11 4-21z" fill="#15161a"/><path d="M69 5q9-5 17 6l-2 6-3-3-2 5-3-4-3 5-3-6z" fill="#3d4047"/><path d="M74 6l1 9M79 8l1 7" stroke="#2b2d32" stroke-width="1"/>
 <circle cx="84" cy="18" r="1.400" fill="#1b1f1f"/><ellipse cx="94" cy="20" rx="2.700" ry="2.200" fill="#1b1f1f"/><path d="M87 28q3 6 5-.5z" fill="#e0405a"/>
 ${legs([[13,38,9.500,21,""],[60,40,9.500,19,"b"]],"#fff")}</svg>`;
+/* The stray sheep Lily chases (it faces left, so style.css flips it). */
+const STRAY=`<svg viewBox="-2 2 44 36">${sheep(0,0,0)}</svg>`;
+const TOY=`<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9.500" fill="#e0334d"/><path d="M4 6q6 4 13 1M3.500 14q7-4 13 0" stroke="#fff" stroke-width="1.500" fill="none" opacity=".8"/></svg>`;
 export const POMSKY=`<svg viewBox="0 0 74 54">${legs([[20,33,6,19,"b"],[45,33,6,19,""]],"#d9cdbd")}
 <path d="M17 28Q2 28 3 14 5 3 15 5q8 2 5 10-2 4-6 2 1 5 8 7z" fill="#9a6238"/><path d="M3 14Q5 3 15 5q5 1 6 5-5-4-10-1-5 3-8 5z" fill="#fff"/>
 <path d="M12 28Q12 18 26 18 40 15 50 20 56 28 51 36 40 42 24 40 12 38 12 28z" fill="#9a6238"/><path d="M13 32l4 1 2 3 5-1 4 3 5-2 5 2 5-5 3-9 7-1q2 8-2 13-11 6-27 4-10-2-11-8z" fill="#fff"/>
@@ -62,31 +65,38 @@ export const CAT=`<svg viewBox="0 0 44 78"><g class="cat-tail"><path d="M24 58q1
 <path d="M11 18L10 6l8 5zM33 18l1-12-8 5z" fill="#a9784b"/><path d="M12.500 13l-.5-4 3.500 2.500zM31.500 13l.5-4-3.500 2.500z" fill="#f0b9a8"/><ellipse cx="22" cy="20" rx="12" ry="10.500" fill="#fff"/><path d="M10.200 18Q11 9.500 22 9.500T33.800 18q-6 1-9-2l-2.800-5-2.800 5q-3 3-9 2z" fill="#a9784b"/><path d="M22 9.500v4M18.500 10l.8 3.500M25.500 10l-.8 3.500M11 15l3.500.8M33 15l-3.500.8" stroke="#5f3f22" stroke-width="1.300"/>
 <circle cx="17" cy="20" r="2.500" fill="#b7d86b"/><circle cx="27" cy="20" r="2.500" fill="#b7d86b"/><ellipse cx="17" cy="20" rx="1.100" ry="2" fill="#1b1f1f"/><ellipse cx="27" cy="20" rx="1.100" ry="2" fill="#1b1f1f"/><path d="M20.800 23.500h2.400L22 25z" fill="#e58a8a"/><path d="M22 25q-1.500 2-3 1M22 25q1.500 2 3 1" stroke="#6b5a4c" stroke-width=".8" fill="none"/><path d="M14 24l-6-1M14 25.500l-6 1.500M30 24l6-1M30 25.500l6 1.500" stroke="#c9d3d1" stroke-width=".6"/>
 <ellipse cx="13" cy="2.500" rx="4" ry="3" fill="#fff"/><ellipse cx="31" cy="2.500" rx="4" ry="3" fill="#fff"/></svg>`;
+/* A Maine Coon's head. Also used on its own, as a team's avatar. */
+const coonHead=c=>`<path d="M14 18L11.500 1.500 23 10zM42 18L44.500 1.500 33 10z" fill="${c.ear||c.base}"/><path d="M15 13l-1.200-7 5 4zM41 13l1.200-7-5 4z" fill="#f0b9a8"/><path d="M11.700 3l-2-5M44.300 3l2-5" stroke="${c.stripe}" stroke-width="1.800" stroke-linecap="round"/>
+<path d="M15 21l-7 5 5 1-4 6 9-1zM41 21l7 5-5 1 4 6-9-1z" fill="${c.ruff}"/><ellipse cx="28" cy="22" rx="14.500" ry="12" fill="${c.base}"/>${c.face||""}${c.plain?"":`<path d="M28 10.500v5.500M23.500 11.500l1.200 5M32.500 11.500l-1.200 5M14 20l4.500 1M42 20l-4.500 1M14.500 25.500l4-.3M41.500 25.500l-4-.3" stroke="${c.stripe}" stroke-width="1.900" stroke-linecap="round"/>`}
+<ellipse cx="28" cy="28.500" rx="7.500" ry="5" fill="${c.muzzle}"/><circle cx="22" cy="21.500" r="3.100" fill="${c.eye}"/><circle cx="34" cy="21.500" r="3.100" fill="${c.eye}"/><ellipse cx="22" cy="21.500" rx="1.300" ry="2.400" fill="#1b1f1f"/><ellipse cx="34" cy="21.500" rx="1.300" ry="2.400" fill="#1b1f1f"/>
+<path d="M26.400 25.800h3.200L28 27.800z" fill="#e58a8a"/><path d="M28 27.800q-1.600 2.400-3.600 1.200M28 27.800q1.600 2.400 3.600 1.200" stroke="#5b4c42" stroke-width=".9" fill="none"/><path d="M19 28l-9-1M19 30l-8 2.500M37 28l9-1M37 30l8 2.500" stroke="#e6ecea" stroke-width=".7"/>`;
 /* A Maine Coon hanging by its paws. `c` holds its colours; `extra` adds patches. */
-const coon=c=>`<svg viewBox="0 0 56 92"><g class="cat-tail"><path d="M31 66q18 2 17 13-1 8-9 8" stroke="${c.tail||c.base}" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M41 62.500l-3.500 9M52 70l-9.500 3M52.500 81l-9-3" stroke="${c.stripe}" stroke-width="2.400"/></g>
+const coon=c=>({name:c.name,face:`<svg viewBox="3 -4 50 41" aria-hidden="true">${coonHead(c)}</svg>`,svg:`<svg viewBox="0 0 56 92"><g class="cat-tail"><path d="M31 66q18 2 17 13-1 8-9 8" stroke="${c.tail||c.base}" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M41 62.500l-3.500 9M52 70l-9.500 3M52.500 81l-9-3" stroke="${c.stripe}" stroke-width="2.400"/></g>
 <path d="M17 4Q11.500 18 17 35M39 4Q44.500 18 39 35" stroke="${c.base}" stroke-width="8.500" fill="none" stroke-linecap="round"/><path d="M14 33Q11 52 16 67q12 9 24 0 5-15 2-34z" fill="${c.base}"/>
 <path d="M19 66l-3 13M37 66l3 13" stroke="${c.base}" stroke-width="9" stroke-linecap="round"/>${c.plain?"":`<path d="M10 15l7 1M10 21l7 .5M46 15l-7 1M46 21l-7 .5M13.500 47l6 1.500M13.500 54l6 .5M15 61l6-1M42.500 47l-6 1.500M42.500 54l-6 .5M41 61l-6-1M13.500 72l7 1.500M42.500 72l-7 1.500" stroke="${c.stripe}" stroke-width="2.200" stroke-linecap="round"/>`}${c.extra||""}
 <path d="M15 31l2 11 4-4 3 10 4-6 4 6 3-10 4 4 2-11z" fill="${c.ruff}"/><ellipse cx="15.500" cy="82" rx="5.500" ry="4" fill="${c.paw}"/><ellipse cx="40.500" cy="82" rx="5.500" ry="4" fill="${c.paw}"/>
-<path d="M14 18L11.500 1.500 23 10zM42 18L44.500 1.500 33 10z" fill="${c.ear||c.base}"/><path d="M15 13l-1.200-7 5 4zM41 13l1.200-7-5 4z" fill="#f0b9a8"/><path d="M11.700 3l-2-5M44.300 3l2-5" stroke="${c.stripe}" stroke-width="1.800" stroke-linecap="round"/>
-<path d="M15 21l-7 5 5 1-4 6 9-1zM41 21l7 5-5 1 4 6-9-1z" fill="${c.ruff}"/><ellipse cx="28" cy="22" rx="14.500" ry="12" fill="${c.base}"/>${c.face||""}${c.plain?"":`<path d="M28 10.500v5.500M23.500 11.500l1.200 5M32.500 11.500l-1.200 5M14 20l4.500 1M42 20l-4.500 1M14.500 25.500l4-.3M41.500 25.500l-4-.3" stroke="${c.stripe}" stroke-width="1.900" stroke-linecap="round"/>`}
-<ellipse cx="28" cy="28.500" rx="7.500" ry="5" fill="${c.muzzle}"/><circle cx="22" cy="21.500" r="3.100" fill="${c.eye}"/><circle cx="34" cy="21.500" r="3.100" fill="${c.eye}"/><ellipse cx="22" cy="21.500" rx="1.300" ry="2.400" fill="#1b1f1f"/><ellipse cx="34" cy="21.500" rx="1.300" ry="2.400" fill="#1b1f1f"/>
-<path d="M26.400 25.800h3.200L28 27.800z" fill="#e58a8a"/><path d="M28 27.800q-1.600 2.400-3.600 1.200M28 27.800q1.600 2.400 3.600 1.200" stroke="#5b4c42" stroke-width=".9" fill="none"/><path d="M19 28l-9-1M19 30l-8 2.500M37 28l9-1M37 30l8 2.500" stroke="#e6ecea" stroke-width=".7"/>
-<ellipse cx="17" cy="3.500" rx="5" ry="3.600" fill="${c.paw}"/><ellipse cx="39" cy="3.500" rx="5" ry="3.600" fill="${c.paw}"/></svg>`;
-const RED=coon({base:"#e2893f",stripe:"#b2571b",ruff:"#f6cf9c",muzzle:"#fbe6c8",paw:"#f2b878",eye:"#f2c230"});
-const SILVER=coon({base:"#cbd5dd",stripe:"#71879a",ruff:"#eef3f6",muzzle:"#fafcfd",paw:"#e3eaef",eye:"#8fd06c"});
-const SMOKE=coon({plain:true,base:"#59616b",stripe:"#2e343b",tail:"#4b535c",ruff:"#a9b3bc",muzzle:"#6c757f",paw:"#49515a",eye:"#f0a23a"});
-const BROWN=coon({base:"#a5713f",stripe:"#4d3118",ruff:"#fff",muzzle:"#fff",paw:"#fff",eye:"#a9d65f",face:'<path d="M28 13q-3 8-7 12 3 8 7 8t7-8q-4-4-7-12z" fill="#fff"/>'});
-const TORBIE=coon({plain:true,base:"#fdfaf4",stripe:"#4d3118",tail:"#a5713f",ear:"#a5713f",ruff:"#fff",muzzle:"#fff",paw:"#fff",eye:"#c8d95a",
- extra:'<path d="M13 40q8 2 8 11t-6 11q-4-10-2-22z" fill="#a5713f"/><path d="M13 45l5 1M13 51l6 .5M14 57l5-.5" stroke="#4d3118" stroke-width="2"/><path d="M42.500 46q-9 2-8 11t6 9q4-9 2-20z" fill="#e2893f"/><path d="M11 13q6 0 7 8-3 3-5 1-2-4-2-9z" fill="#e2893f"/>',
- face:'<path d="M27 10.200Q14 10 13.500 21q1 5 4 7 7-2 8-9z" fill="#a5713f"/><path d="M29.500 10.100Q42 11 42.500 21q0 5-4 8-6-3-7-9z" fill="#e2893f"/><path d="M15 17l5 1.500M14.500 22l3.500.5M21 11.500l1.500 4.500" stroke="#4d3118" stroke-width="1.700" stroke-linecap="round"/><path d="M41 17l-5 1.500M35 11.500l-1.500 4.500" stroke="#b2571b" stroke-width="1.700" stroke-linecap="round"/>'});
+${coonHead(c)}
+<ellipse cx="17" cy="3.500" rx="5" ry="3.600" fill="${c.paw}"/><ellipse cx="39" cy="3.500" rx="5" ry="3.600" fill="${c.paw}"/></svg>`});
+const TED=coon({name:"Ted",base:"#e2893f",stripe:"#b2571b",ruff:"#f6cf9c",muzzle:"#fbe6c8",paw:"#f2b878",eye:"#f2c230"});
+const TATER=coon({name:"Tater",base:"#cbd5dd",stripe:"#71879a",ruff:"#eef3f6",muzzle:"#fafcfd",paw:"#e3eaef",eye:"#8fd06c"});
+const ALICE=coon({name:"Alice",plain:true,base:"#3b3330",stripe:"#1f1a18",tail:"#3b3330",ruff:"#c9752f",muzzle:"#d98a45",paw:"#3b3330",eye:"#e3c34a",
+ extra:'<path d="M41 6Q45 17 41 27" stroke="#dc8038" stroke-width="7" fill="none"/><path d="M13.500 41q9 1 9 9t-8.500 8q-2-8-.5-17z" fill="#dc8038"/><path d="M42.500 44q-8 0-9 7 2 7 8 6 3-6 1-13z" fill="#c9692a"/><path d="M22 61q7-5 12 1 0 7-6 9-6-2-6-10z" fill="#dc8038"/><path d="M37 68l2 8" stroke="#dc8038" stroke-width="7"/><path d="M41 67q6 3 6 9" stroke="#dc8038" stroke-width="7" fill="none" stroke-linecap="round"/>',
+ face:'<path d="M28 10Q42 10.500 42.500 22q-1 4-4 5-3-6-6-8-4-3-4.500-9z" fill="#dc8038"/><path d="M14.500 17q5-1 6 3t-3 8q-4-3-3-11z" fill="#c9692a"/><path d="M22 11q3 1 3 5-3 0-4.500-4z" fill="#dc8038"/><path d="M28 23.500q-4 0-7.500 5 1 5 7.500 5z" fill="#4a3f3a"/>'});
+const MARVEL=coon({name:"Marvel",plain:true,base:"#59616b",stripe:"#2e343b",tail:"#4b535c",ruff:"#a9b3bc",muzzle:"#6c757f",paw:"#49515a",eye:"#f0a23a"});
+const CHRISTOPHER=coon({name:"Christopher",base:"#a5713f",stripe:"#4d3118",ruff:"#fff",muzzle:"#fff",paw:"#fff",eye:"#a9d65f",face:'<path d="M28 13q-3 8-7 12 3 8 7 8t7-8q-4-4-7-12z" fill="#fff"/>'});
+/* Loki, the street cat: his face is cut out of his full drawing. */
+const LOKI={name:"Loki",svg:CAT,face:`<svg viewBox="4 4 36 28" aria-hidden="true">${CAT.slice(CAT.indexOf('<path d="M11 18L10 6'),CAT.lastIndexOf('<ellipse cx="13" cy="2.500"'))}</svg>`};
+/* The six cats, from left to right. A team's avatar is its cat's number in this list. */
+export const CAT_LIST=[TED,TATER,ALICE,MARVEL,CHRISTOPHER,LOKI];
+export const catFace=n=>CAT_LIST[n]?`<span class="face">${CAT_LIST[n].face}</span>`:"";
 /* The cats on the wire: [drawing, position in % of the screen width, size]. They stay clear of the title. */
-const WIRE_CATS=[[RED,18.300,5.300],[SILVER,25,5.100],[TORBIE,31.600,5.300],[SMOKE,68.400,5.300],[BROWN,75.100,5.300],[CAT,81.900,4.300]];
-const wireCats=()=>WIRE_CATS.map(([svg,x,size],i)=>{const u=(x%(100/6))/(100/6),y=2*u*(1-u)*4.4;return `<div class="cat-on-wire" style="left:${(x-size/2).toFixed(2)}%;top:${(y-.35).toFixed(2)}cqw;width:${size}cqw;animation-delay:-${(i*.9).toFixed(1)}s;animation-duration:${(2.6+i%3*.35).toFixed(2)}s">${svg}</div>`}).join("");
+const WIRE_CATS=[[TED,18.300,5.300],[TATER,25,5.100],[ALICE,31.600,5.300],[MARVEL,68.400,5.300],[CHRISTOPHER,75.100,5.300],[LOKI,81.900,4.300]];
+const wireCats=()=>WIRE_CATS.map(([{svg},x,size],i)=>{const u=(x%(100/6))/(100/6),y=2*u*(1-u)*4.4;return `<div class="cat-on-wire" style="left:${(x-size/2).toFixed(2)}%;top:${(y-.35).toFixed(2)}cqw;width:${size}cqw;animation-delay:-${(i*.9).toFixed(1)}s;animation-duration:${(2.6+i%3*.35).toFixed(2)}s">${svg}</div>`}).join("");
 export function sceneHTML(){
   let top="",w=100/6;for(let i=0;i<6;i++){const x=i*w;top+=`<path d="M${x} 0Q${x+w/2} 4.400 ${x+w} 0" fill="none" stroke="#4f7d75" stroke-width=".18"/>`;for(let j=1;j<6;j++){const u=j/6,y=2*u*(1-u)*4.4;top+=`<ellipse class="twinkle" style="animation-delay:-${((i*5+j)*.7)%2.4}s" cx="${x+u*w}" cy="${y+.55}" rx=".34" ry=".5" fill="${LIGHTS[(i*5+j)%4]}"/>`}}
   return `${Array.from({length:26},(_,i)=>`<i class="flake" style="left:${(i*37)%100}%;animation-duration:${9+(i*7)%9}s;animation-delay:-${(i*5)%17}s"></i>`).join("")}
   <svg class="wire-top" viewBox="0 0 100 4">${top}</svg>${wireCats()}<div class="act santa">${SANTA}</div>
-  <svg class="ground" viewBox="0 0 100 14"><path d="M0 14V8.500Q12 5 26 9T52 10.500 78 8.500 100 7.500V14z" fill="#12433f"/><path d="M0 14v-2.900Q12 10.300 26 11.700T62 12 100 11.100V14z" fill="#dfeeee"/>${tree(11,11.4,.21)}${tree(4.600,12.700,.255)}${tree(89.500,11.600,.2)}${tree(95.500,12.600,.255)}</svg><div class="act beardie">${BEARDIE}</div><div class="act dogs"><div class="west">${WESTIE}</div><div class="pom">${POMSKY}</div></div>`;
+  <svg class="ground" viewBox="0 0 100 14"><path d="M0 14V8.500Q12 5 26 9T52 10.500 78 8.500 100 7.500V14z" fill="#12433f"/><path d="M0 14v-2.900Q12 10.300 26 11.700T62 12 100 11.100V14z" fill="#dfeeee"/>${tree(11,11.4,.21)}${tree(4.600,12.700,.255)}${tree(89.500,11.600,.2)}${tree(95.500,12.600,.255)}</svg><div class="act beardie"><div class="lily">${BEARDIE}</div><div class="stray">${STRAY}</div></div><div class="act dogs"><div class="west">${WESTIE}</div><div class="pom">${POMSKY}</div><div class="toy">${TOY}</div></div>`;
 }
 
 /* ---------- Shared screen pieces (from section 5 of the mockup) ---------- */
@@ -115,7 +125,8 @@ export function confetti(box, n, spread) {
   box.append(d); setTimeout(() => d.remove(), 2700);
 }
 
-/* Santa and his sheep, then the bearded collie, then the two dogs, then Santa again. The parade stops during a question
+/* Santa and his sheep, then Lily the bearded collie chasing a stray sheep, then Archie and Violet
+   chasing a red ball, then Santa again. The parade stops during a question
    and carries on with the next one when we are back on the board. */
 let actNo = 0, actWait = null;
 function parade() {

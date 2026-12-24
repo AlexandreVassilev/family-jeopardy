@@ -24,7 +24,7 @@
    The Mac speaks the language of the team whose turn it is.                      */
 import { roomRef, onValue, get, set, serverTimestamp, keepAwake, remember, now, act, loadBoard } from "./sync.js";
 import { randomCode, isCode, teamList, norm, picker, ranked, level, mixed, L, isUp, POINTS, T, FLAG, esc } from "./game.js";
-import { medal, sceneHTML, timer, paintTimers, confetti, setCalm } from "./draw.js";
+import { medal, catFace, sceneHTML, timer, paintTimers, confetti, setCalm } from "./draw.js";
 
 const $ = id => document.getElementById(id);
 let code = null;        // this game's 4-letter room code
@@ -41,7 +41,7 @@ let musicOk = false;    // does the file exist? If not, the host gets no music b
 const exists = f => fetch(f, { method: "HEAD" }).then(r => r.ok, () => false);
 function setMusic() {
   if (!musicOk || !room) return;
-  music.volume = g?.cur?.phase === "answer" ? .25 : .7;
+  music.volume = g?.cur?.phase === "answer" ? .1 : .3;   // background music: 0 is silent, 1 is full volume
   if (room.music === false) music.pause(); else if (music.paused) music.play().catch(() => {});
 }
 
@@ -96,7 +96,11 @@ function open(c) {
     room = snap.val();
     if (!room?.game) { remember.set("board-room", null); location.reload(); return; }  // the room was deleted
     g = norm(room.game);
-    if (g.phase !== "lobby" && (!B || B.n !== (g.board || 1))) B = { n: g.board || 1, ...(await loadBoard(g.board || 1)) };
+    if (g.phase !== "lobby" && (!B || B.n !== (g.board || 1))) {
+      B = { n: g.board || 1, ...(await loadBoard(g.board || 1)) };
+      // Load every picture now, so they show at once when a question opens.
+      Object.values(B.Q).flatMap(q => [q.img, q.imgA]).filter(Boolean).forEach(f => { new Image().src = "media/" + f });
+    }
     render();
   });
 }
@@ -108,7 +112,7 @@ function macLobby() {
   return `<div class="view"><h1 style="font-size:8cqw;margin-top:2cqw">Jeopardy</h1>
     <div class="lobby"><div><div class="qr">${qrSVG(link("index.html"))}</div><span class="code">${code}</span></div>
     <div><h2>Scanne le code pour jouer<span lang="en">Scan the code to play</span></h2>
-    <ul class="joined">${teams.map(t => `<li><span>${esc(t.name)}</span><span class="fl">${FLAG[t.lang]}</span></li>`).join("")}</ul>
+    <ul class="joined">${teams.map(t => `<li>${catFace(t.cat)}<span>${esc(t.name)}</span><span class="fl">${FLAG[t.lang]}</span></li>`).join("")}</ul>
     <p class="waiting">${teams.length < 2 ? "En attente des équipes… · Waiting for teams…" : "L’animateur va lancer la partie · The host will start the game"}</p>${choose}</div></div></div>`;
 }
 
@@ -121,7 +125,7 @@ function macBoard() {
   POINTS.forEach((v, r) => CATS.forEach((c, i) => { grid += `<button class="cell" data-c="${i}" data-r="${r}" aria-label="${c[l]} ${v}" ${g.used[i + "-" + r] ? "disabled" : ""}>${v}</button>` }));
   return `<div class="view board" lang="${p.lang}"><h1>Jeopardy</h1><p class="turn">${t.pickMac(esc(p.name))}${g.ending ? ` · <b>${t.lastRound}</b>` : ""}</p>
   <div class="grid" style="grid-template-columns:repeat(${CATS.length},minmax(0,1fr))">${grid}</div>
-  <ol class="rank">${ranked(g).map(p => `<li>${medal(level(g) ? 0 : p.rank)}<span>${esc(p.name)}</span><span class="pts">${p.score}</span></li>`).join("")}</ol></div>`;
+  <ol class="rank">${ranked(g).map(p => `<li>${medal(level(g) ? 0 : p.rank)}${catFace(p.cat)}<span>${esc(p.name)}</span><span class="pts">${p.score}</span></li>`).join("")}</ol></div>`;
 }
 
 function macQuestion() {
@@ -131,21 +135,24 @@ function macQuestion() {
   if (k.paused !== null) return `<div class="view" lang="${p.lang}">${top}<div class="q-mid"><p class="paused-big">${t.paused}</p></div>${timer(k, now())}</div>`;
   // A zoomed-in picture starts close up and zooms out when the answer is shown.
   const zoomedOut = done && prev?.cur?.phase === "reveal" && prev.cur.c === k.c && prev.cur.r === k.r;
-  const media = (q.emoji ? `<div class="emoji">${q.emoji}</div>` : "") + (q.zoom ? `<div class="zoom ${zoomedOut ? "out" : ""}" id="zoom"><span>${q.zoom}</span></div>` : "");
+  // Pictures are files in the media folder: `img` shows with the question, `imgA` only with the answer.
+  const pic = done && q.imgA ? q.imgA : q.img;
+  const media = (pic ? `<img class="pic" src="media/${pic}" alt="">` : "") + (q.emoji ? `<div class="emoji">${q.emoji}</div>` : "") + (q.zoom ? `<div class="zoom ${zoomedOut ? "out" : ""}" id="zoom"><span>${q.zoom}</span></div>` : "");
   // The answer shows in both languages if the teams chose different ones.
   const mid = done
     ? `${media}<p class="answer">${q.a[l]}</p>${mixed(g) && q.a[0] !== q.a[1] ? `<p class="answer2">${q.a[1 - l]}</p>` : ""}`
     : `${media}<p class="q-text">${l ? q.en : q.fr}</p>${k.hint ? `<p class="hint">${q.h[l]}</p>` : ""}`;
+  const face = catFace(done ? g.teams[k.winner]?.cat : p.cat);
   const who = done ? (k.winner !== null ? t.wins(esc(g.teams[k.winner].name), k.value) : t.nobody)
     : k.tried.length ? `<span class="steal">${t.stealMac(n, k.value)}</span>` : t.answerMac(n);
-  return `<div class="view" lang="${p.lang}">${top}<div class="q-mid">${mid}</div>${up && !done ? `<p class="mac-now">${t.now}</p>` : `<p class="who">${who}</p>`}${done ? "" : timer(k, now())}</div>`;
+  return `<div class="view" lang="${p.lang}">${top}<div class="q-mid">${mid}</div>${up && !done ? `<p class="mac-now">${t.now}</p>` : `<p class="who">${face}${who}</p>`}${done ? "" : timer(k, now())}</div>`;
 }
 
 // The final ranking (step 5 turns it into a podium).
 function macEnd() {
   return `<div class="view"><h1 style="font-size:6cqw;margin-top:2cqw">Jeopardy</h1><div class="choice">
     <h2 class="final-h">Classement final<span lang="en">Final ranking</span></h2>
-    <ol class="final">${ranked(g).map(p => `<li>${medal(p.rank)}<span>${esc(p.name)}</span><span class="pts">${p.score}</span></li>`).join("")}</ol></div></div>`;
+    <ol class="final">${ranked(g).map(p => `<li>${medal(p.rank)}${catFace(p.cat)}<span>${esc(p.name)}</span><span class="pts">${p.score}</span></li>`).join("")}</ol></div></div>`;
 }
 
 let lastUp = false;

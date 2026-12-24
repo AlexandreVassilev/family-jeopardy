@@ -48,14 +48,18 @@ export function norm(g) {
 export const teamList = g => Object.entries(g?.teams || {}).sort(([a], [b]) => a < b ? -1 : 1).map(([id, t]) => ({ id, ...t }));
 
 /* The lobby: adds a team. Returns "" if it worked, or the reason it didn't:
-   "started" (too late), "full" (already 8 teams) or "taken" (same name). */
-export function addTeam(g, id, name, lang) {
+   "started" (too late), "full" (already 8 teams), "taken" (same name) or "catTaken" (another team has that cat).
+   `cat` is the number of the team's cat, 0 to 5. With 7 or 8 teams, cats can be shared. */
+export const CAT_COUNT = 6;
+export const takenCats = g => { const used = teamList(g).map(t => t.cat).filter(c => c != null); return used.length >= CAT_COUNT ? [] : used };
+export function addTeam(g, id, name, lang, cat) {
   if (g.phase !== "lobby") return "started";
   const teams = teamList(g);
   if (teams.length >= MAX_TEAMS) return "full";
   if (teams.some(t => t.name.toLowerCase() === name.toLowerCase())) return "taken";
+  if (cat != null && takenCats(g).includes(cat)) return "catTaken";
   g.teams = g.teams || {};
-  g.teams[id] = { name, lang, score: 0, hints: HINTS };
+  g.teams[id] = { name, lang, cat: cat ?? null, score: 0, hints: HINTS };
   return "";
 }
 
@@ -164,7 +168,7 @@ export const T = {
   tieAll:"Tout le monde est à égalité",tie:n=>`À égalité avec ${n}`,ahead:(d,n)=>`${d<=200?"Seulement ":""}${d} pts d’avance sur ${n}`,behind:(d,n)=>`${d<=200?"Seulement ":""}${d} pts de retard sur ${n}`,
   name:"Nom de ton équipe",lang:"Langue",join:"Rejoindre",ready:"C’est bon !",wait4:"La partie va bientôt commencer.",
   // new: lobby and end
-  room:"Code de la partie",noRoom:"Ce code n’existe pas.",full:"La partie est complète (8 équipes).",taken:"Ce nom est déjà pris.",
+  room:"Code de la partie",noRoom:"Ce code n’existe pas.",full:"La partie est complète (8 équipes).",taken:"Ce nom est déjà pris.",cat:"Choisis ton chat",catTaken:"Ce chat vient d’être pris. Choisis-en un autre.",
   started:"La partie a déjà commencé.",whichTeam:"Quelle est ton équipe ?",already:"Déjà inscrit ? Choisis ton équipe",newTeam:"Nouvelle équipe",
   position:n=>`Tu joues en ${n===1?"1re":n+"e"} position`,offline:"Pas de connexion…",lastRound:"Dernier tour",over:"Partie terminée !",
   quips:{all:["Tout est encore possible.","Qui va craquer en premier ?"],first:["Bien joué !","Ne prends pas la grosse tête.","Fais comme si c’était facile."],mid:["Rien n’est perdu.","Le podium, c’est déjà ça."],last:["Même la dinde fait mieux.","Quelqu’un doit bien finir dernier.","Demande de l’aide au père Noël."]}},
@@ -175,7 +179,7 @@ export const T = {
   tieAll:"Everyone is level",tie:n=>`Level with ${n}`,ahead:(d,n)=>`${d<=200?"Only ":""}${d} pts ahead of ${n}`,behind:(d,n)=>`${d<=200?"Only ":""}${d} pts behind ${n}`,
   name:"Your team name",lang:"Language",join:"Join",ready:"You’re in!",wait4:"The game starts soon.",
   // new: lobby and end
-  room:"Game code",noRoom:"That code doesn’t exist.",full:"The game is full (8 teams).",taken:"That name is already taken.",
+  room:"Game code",noRoom:"That code doesn’t exist.",full:"The game is full (8 teams).",taken:"That name is already taken.",cat:"Choose your cat",catTaken:"That cat was just taken. Pick another one.",
   started:"The game has already started.",whichTeam:"Which team are you?",already:"Already joined? Pick your team",newTeam:"New team",
   position:n=>`You play ${["","1st","2nd","3rd"][n]||n+"th"}`,offline:"No connection…",lastRound:"Last round",over:"Game over!",
   quips:{all:["Anything can happen.","Who will crack first?"],first:["Good job!","Don’t let it go to your head.","Act like it was easy."],mid:["Still all to play for.","Well, it’s not last place."],last:["Even the turkey is doing better.","Somebody has to be last.","Ask Santa for help."]}}

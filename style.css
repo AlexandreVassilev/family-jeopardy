@@ -69,14 +69,22 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .santa.onstage{animation:fly 11s linear}
 .hop{animation:hop .34s ease-in-out infinite alternate}
 @keyframes hop{from{transform:translateY(1px)}to{transform:translateY(-2.500px)}}
-.beardie{bottom:.7cqw;width:7.9cqw}
-.beardie.onstage{animation:cross 13s linear}
+.beardie{bottom:.7cqw;width:19cqw;height:5cqw}
+.beardie.onstage{animation:cross 10s linear}
+.lily,.stray{position:absolute;bottom:0;left:0}
+.lily{width:7.9cqw}.stray{width:4.9cqw;left:12.5cqw}
+/* The sheep darts ahead, slows down, and just gets away when Lily is close. */
+.onstage .lily{animation:lily 3.2s ease-in-out infinite}
+.onstage .stray{animation:stray 3.2s ease-in-out infinite}
+@keyframes lily{0%,100%{transform:translateX(0)}55%{transform:translateX(3.6cqw)}}
+@keyframes stray{0%,100%{transform:translateX(1.8cqw)}50%{transform:translateX(-.6cqw)}62%{transform:translate(.4cqw,-1.5cqw)}74%{transform:translateX(1.2cqw)}}
+.stray svg{display:block;width:100%;transform:scaleX(-1)}
 .dogs{bottom:.7cqw;width:15cqw;height:5cqw}
 .dogs.onstage{animation:cross2 9.5s linear}
-@keyframes cross{from{transform:translateX(-10cqw)}to{transform:translateX(101cqw)}}
-@keyframes cross2{from{transform:translateX(-17cqw)}to{transform:translateX(101cqw)}}
+@keyframes cross{from{transform:translateX(-21cqw)}to{transform:translateX(101cqw)}}
+@keyframes cross2{from{transform:translateX(-21cqw)}to{transform:translateX(101cqw)}}
 .act svg{position:static;overflow:visible}
-.beardie svg{width:100%;animation:plod .7s ease-in-out infinite alternate}
+.lily svg{display:block;width:100%;animation:plod .35s ease-in-out infinite alternate}
 @keyframes plod{from{transform:rotate(-1.2deg)}to{transform:translateY(-.2cqw) rotate(1.2deg)}}
 .pom,.west{position:absolute;bottom:0;left:0}
 .pom{width:6.2cqw}.west{width:4.7cqw}
@@ -89,7 +97,13 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 @keyframes bounce{from{transform:rotate(3deg)}to{transform:translateY(-.3cqw) rotate(-4deg)}}
 .leg{transform-box:fill-box;transform-origin:50% 0;animation:stepA .7s ease-in-out infinite alternate}
 .leg.b{animation-name:stepB}
-.dogs .leg{animation-duration:.2s}
+.dogs .leg{animation-duration:.2s}.lily .leg{animation-duration:.3s}
+/* The red ball bounces just ahead of Archie and Violet. They never catch it. */
+.toy{position:absolute;bottom:0;left:17cqw;width:1.6cqw}
+.toy svg{display:block;width:100%;animation:spin .8s linear infinite}
+.onstage .toy{animation:bounceball .62s cubic-bezier(.3,.7,.5,1) infinite alternate}
+@keyframes bounceball{from{transform:translateY(0) scale(1.08,.9)}25%{transform:translateY(-.9cqw)}to{transform:translateY(-3.2cqw)}}
+@keyframes spin{to{transform:rotate(360deg)}}
 @keyframes stepA{from{transform:rotate(22deg)}to{transform:rotate(-22deg)}}
 @keyframes stepB{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
 /* Each cat gets its place and size from draw.js. */
@@ -252,3 +266,27 @@ html:has(.phone){background:var(--pine)}
 .final:has(li:nth-child(6)) li{font-size:2.3cqw}
 .final:has(li:nth-child(6)) .medal{height:4.4cqw}
 .final:has(li:nth-child(6)) .pts{font-size:2.7cqw}
+
+/* ---------- CATS AS AVATARS ---------- */
+.face{display:inline-block;flex:none;vertical-align:middle;line-height:0}.face svg{height:100%;display:block}
+.joined li{align-items:center}.joined .face{height:3.4cqw}
+.host-teams li .face{flex:none}
+/* The ranking: long names go on two lines, so three teams always fit in one row. */
+.rank{gap:.3cqw 1.3cqw;padding:0 9.5cqw}.rank li{gap:.5cqw}.rank .medal{height:5.2cqw}.rank .face{height:2.9cqw}
+.rank li>span:not(.face):not(.pts){max-width:11.5cqw;line-height:1.05;overflow-wrap:anywhere}
+.rank:has(li:nth-child(4)) .medal{height:3.7cqw}.rank:has(li:nth-child(4)) .face{height:2.3cqw}.rank:has(li:nth-child(4)) li{font-size:1.5cqw}.rank:has(li:nth-child(4)) .pts{font-size:2.2cqw}
+.rank:has(li:nth-child(6)) .medal{height:3.5cqw}.rank:has(li:nth-child(6)) li{font-size:1.3cqw}.rank:has(li:nth-child(6)) .pts{font-size:1.9cqw}
+.who .face{height:3.6cqw;margin-right:.6cqw}.final .face{height:4.4cqw}
+.joined:has(li:nth-child(6)) .face{height:2.6cqw}.rank:has(li:nth-child(6)) .face{height:2.1cqw}.final:has(li:nth-child(6)) .face{height:3cqw}
+.p-main>.face{height:92px}.pick-list .face,.host-teams .face{height:30px}.pick-list button{display:flex;align-items:center;gap:10px}
+/* choosing a cat when joining */
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cats button{border:2px solid #4f7d75;border-radius:12px;padding:7px 2px 5px;font-weight:600;font-size:14px;display:grid;justify-items:center;gap:3px}
+.cats .face{height:46px}.cats [aria-pressed=true]{border-color:var(--gold);background:var(--pine-deep);color:var(--gold)}
+.cats button:disabled{opacity:.28;cursor:not-allowed}
+
+/* ---------- PICTURES IN QUESTIONS ---------- */
+/* The picture gets the space the question and the hint leave free. */
+.q-mid:has(.pic)>*{flex:none}
+.q-mid>.pic{flex:0 1 auto;min-height:8cqw;max-width:62cqw;max-height:25cqw;border:.4cqw solid var(--gold);border-radius:.6cqw;background:#fff;object-fit:contain}
+.q-mid:has(.pic){gap:1cqw}.q-mid:has(.pic) .q-text{font-size:3.2cqw;max-width:27em}

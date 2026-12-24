@@ -54,7 +54,10 @@ Shared files: `game.js` (rules), `sync.js` (Firebase), `style.css`, `questions-1
 - The lobby on the Mac shows both. The host's phone is in English, but shows the category, the answer and the rules in both languages.
 
 ## Look
-- Keep the Christmas scene from the mockup: snow, lights and trees, with six cats hanging from the lights (five Maine Coons and the street cat), clear of the title. On the board, Santa flies past pulled by four Valais Blacknose sheep, then a bearded collie walks across the snow, then a pomsky and a westie run across together. They take turns, stop during a question, and never cover the ranking. The drawings live in `draw.js`.
+- Keep the Christmas scene: snow, lights and trees, with six cats hanging from the lights: Ted, Tater, Alice, Marvel, Christopher and Loki, clear of the title. On the board, Santa flies past pulled by four Valais Blacknose sheep, then Lily the black bearded collie chases a stray sheep, then Archie the pomsky and Violet the westie chase a red ball they never catch. They take turns, stop during a question, and never cover the ranking. The drawings live in `draw.js`.
+- Avatars: when joining, each team chooses one of the six cats. A cat can only be chosen once, unless all six are taken. Its face shows next to the team name in the lobby, the ranking, the question and the final ranking, and on the team's phone.
+- Music stays in the background: volume 0.3 on the board and 0.1 during a question.
+- Pictures: a question can have `img` (shown with the question) and `imgA` (shown with the answer), both files in `media/`.
 - The ranking uses gold, silver and bronze medals, on the Mac and on the phones. Fourth place and below get a plain disc.
 - The timer is a snowman rolling a snowball from right to left.
 - Player phones show a short joke that depends on their rank.

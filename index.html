@@ -15,13 +15,13 @@
 
 <script type="module">
 /* ===================== index.html: a player's phone =====================
-   1. Join: game code (filled in by the QR code), French or English, team name.
+   1. Join: game code (filled in by the QR code), French or English, team name, cat.
    2. The game: score, medal, rank, gap to the next team, hints left, timer, a joke, the rules.
    The phone remembers its team, so locking, reloading or losing the connection
    brings it back to the same team. If it forgot, the player picks the team from a list. */
 import { roomRef, onValue, get, push, runTransaction, watchConnection, keepAwake, remember, now } from "./sync.js";
-import { isCode, cleanName, teamList, addTeam, norm, picker, ranked, level, isUp, T, FLAG, esc } from "./game.js";
-import { medal, timer, paintTimers, fallState, rulesPage, confetti } from "./draw.js";
+import { isCode, cleanName, teamList, addTeam, takenCats, norm, picker, ranked, level, isUp, T, FLAG, esc } from "./game.js";
+import { medal, catFace, CAT_LIST, timer, paintTimers, fallState, rulesPage, confetti } from "./draw.js";
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -32,7 +32,7 @@ let teamId = null;            // which team this phone belongs to
 let stopListening = null;
 // Before joining, the language comes from the last choice on this phone, or the phone's own language.
 let lang = remember.get("lang") || (navigator.language.startsWith("fr") ? "fr" : "en");
-let draft = { code: isCode(code) ? code : "", name: "" };   // what the player is typing
+let draft = { code: isCode(code) ? code : "", name: "", cat: null };   // what the player is typing, and the chosen cat
 let picking = false;          // showing the "pick your team" list?
 let rules = false;            // is the rules page open?
 let err = "";                 // a message in red, like "That name is already taken."
@@ -69,7 +69,7 @@ function playing(id) {
   const lowest = !list.some(o => o.score < p.score), pool = t.quips[flat ? "all" : p.rank === 1 ? "first" : lowest ? "last" : "mid"];
   const quip = pool[(Object.keys(g.used).length + g.order.indexOf(id)) % pool.length];
   return `<div class="bar"><span>${t.hints(p.hints)}</span><button class="link" data-rules>${t.rules}</button></div>${call}
-  <div class="p-main"><p class="p-name">${esc(p.name)}</p><p class="p-score">${p.score} <small>pts</small></p>${flat ? "" : `<p class="p-rank">${medal(p.rank)}${t.place(p.rank)}</p>`}<p>${gap}</p><p class="quip">${quip}</p></div>${clock}${over}`;
+  <div class="p-main">${catFace(p.cat)}<p class="p-name">${esc(p.name)}</p><p class="p-score">${p.score} <small>pts</small></p>${flat ? "" : `<p class="p-rank">${medal(p.rank)}${t.place(p.rank)}</p>`}<p>${gap}</p><p class="quip">${quip}</p></div>${clock}${over}`;
 }
 
 /* Chooses which screen to show. Returns a short name for the screen and its HTML. */
@@ -82,7 +82,7 @@ function screen() {
     // Joined: the phone now speaks the team's language, rules included.
     const t = T[mine.lang];
     if (g.phase !== "lobby") return ["game", playing(teamId) + (rules ? rulesPage(mine.lang) : "")];
-    return ["in", `<div class="p-main"><p class="p-name">${esc(mine.name)}</p><p class="p-rank">${t.ready}</p><p>${t.wait4}</p></div>`];
+    return ["in", `<div class="p-main">${catFace(mine.cat)}<p class="p-name">${esc(mine.name)}</p><p class="p-rank">${t.ready}</p><p>${t.wait4}</p></div>`];
   }
 
   const t = T[lang], teams = teamList(g);
@@ -90,7 +90,7 @@ function screen() {
   if (g && (g.phase !== "lobby" || picking) && teams.length) {
     return ["pick", `<div class="join"><h2>Jeopardy</h2>${g.phase !== "lobby" ? `<p class="lab" style="text-align:center">${t.started}</p>` : ""}
       <p class="lab" style="text-align:center">${t.whichTeam}</p>
-      <div class="pick-list">${teams.map(x => `<button data-team="${x.id}">${esc(x.name)} ${FLAG[x.lang]}</button>`).join("")}</div>
+      <div class="pick-list">${teams.map(x => `<button data-team="${x.id}">${catFace(x.cat)}${esc(x.name)} ${FLAG[x.lang]}</button>`).join("")}</div>
       ${g.phase === "lobby" ? `<button class="link center" data-do="back">${t.newTeam}</button>` : ""}</div>`];
   }
 
@@ -100,6 +100,7 @@ function screen() {
     <div><p class="lab">${t.lang}</p><div class="flags">${flag("fr", "🇫🇷", "Français")}${flag("en", "🇬🇧", "English")}</div></div>
     <div><label for="code">${t.room}</label><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" value="${esc(draft.code)}"></div>
     <div><label for="name">${t.name}</label><input id="name" maxlength="18" autocomplete="off" value="${esc(draft.name)}"></div>
+    <div><p class="lab">${t.cat}</p><div class="cats">${CAT_LIST.map((c, i) => `<button data-cat="${i}">${catFace(i)}${c.name}</button>`).join("")}</div></div>
     <p class="err">${err}</p>
     <button class="go" id="join">${t.join}</button>
     ${teams.length ? `<button class="link center" data-do="pick">${t.already}</button>` : ""}</div>`];
@@ -110,7 +111,7 @@ function screen() {
 let lastUp = false;
 function render(force) {
   const [name, html] = screen();
-  if (name === "join" && shown === "join" && !force) return;
+  if (name === "join" && shown === "join" && !force) return checkJoin();
   shown = name;
   const mine = teamId && g?.teams?.[teamId];
   document.documentElement.lang = mine ? mine.lang : lang;
@@ -125,14 +126,20 @@ function render(force) {
   prev = g;
 }
 
-// The Join button only works with a 4-letter code and a name.
-const checkJoin = () => { $("join").disabled = !(isCode(draft.code) && cleanName(draft.name)); };
+// The Join button only works with a 4-letter code, a name and a cat.
+// Cats that other teams have already chosen are greyed out, live.
+function checkJoin() {
+  const taken = g ? takenCats(g) : [];
+  if (taken.includes(draft.cat)) draft.cat = null;
+  document.querySelectorAll("[data-cat]").forEach(b => { b.disabled = taken.includes(+b.dataset.cat); b.setAttribute("aria-pressed", draft.cat === +b.dataset.cat) });
+  $("join").disabled = !(isCode(draft.code) && cleanName(draft.name) && draft.cat !== null);
+}
 
 /* Joins: adds the team to the game in one safe step (a "transaction"), so two phones
    joining at the same moment can't get in each other's way, and a double tap counts once. */
 async function join() {
   $("join").disabled = true;
-  const name = cleanName(draft.name);
+  const name = cleanName(draft.name), cat = draft.cat;
   // A different code was typed: check that the room exists, then connect to it.
   if (draft.code !== code || g === undefined) {
     if (!(await get(roomRef(draft.code, "game"))).exists()) { err = T[lang].noRoom; return render(true); }
@@ -143,7 +150,7 @@ async function join() {
   let why = "";
   const res = await runTransaction(roomRef(code, "game"), r => {
     if (!r) return r;                                        // not loaded yet: Firebase tries again
-    why = addTeam(r, id, name, lang);
+    why = addTeam(r, id, name, lang, cat);
     return why ? undefined : r;                              // undefined = "don't change anything"
   });
   if (res.snapshot.val()?.teams?.[id]) { teamId = id; remember.set("team-" + code, id); err = ""; }
@@ -161,6 +168,7 @@ document.addEventListener("keydown", e => { if (e.key === "Enter" && shown === "
 document.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b || b.disabled) return;
   const d = b.dataset;
+  if (d.cat !== undefined) { draft.cat = +d.cat; return checkJoin(); }
   if (d.lang) { lang = d.lang; remember.set("lang", lang); err = ""; }
   else if (d.team) { teamId = d.team; remember.set("team-" + code, teamId); }   // "this is my team"
   else if (d.do === "pick") picking = true;
