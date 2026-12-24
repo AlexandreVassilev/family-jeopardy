@@ -10,11 +10,11 @@ import { getDatabase, ref, onValue, set, runTransaction } from "https://www.gsta
 
 // Filled in from the Firebase console (Project settings > Your apps).
 const firebaseConfig = {
-  apiKey: "PASTE_ME",
-  authDomain: "PASTE_ME",
-  databaseURL: "PASTE_ME",
-  projectId: "PASTE_ME",
-  appId: "PASTE_ME"
+  apiKey: "AIzaSyAWyffApMZ9StBqY0P12aCvQGGDo1iWa-Q",
+  authDomain: "family-jeopardy-7f9a9.firebaseapp.com",
+  databaseURL: "https://family-jeopardy-7f9a9-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "family-jeopardy-7f9a9",
+  appId: "1:479659728992:web:b93d294c92dfca83d8e305"
 };
 
 const app = initializeApp(firebaseConfig);
