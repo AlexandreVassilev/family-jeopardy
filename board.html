@@ -89,7 +89,7 @@ function unlockSound() { if (musicOk) music.play().catch(() => {}) }
 async function create() {
   let c;
   do c = randomCode(); while ((await get(roomRef(c))).exists());
-  await set(roomRef(c), { created: serverTimestamp(), game: { phase: "lobby", board: 1, v: 0 } });
+  await set(roomRef(c), { created: serverTimestamp(), game: { phase: "lobby", board: has2 ? 2 : 1, v: 0 } });
   remember.set("board-room", c);
   open(c);
 }

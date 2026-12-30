@@ -128,10 +128,80 @@ const LOKI={name:"Loki",svg:CAT,face:`<svg viewBox="4 4 36 28" aria-hidden="true
 party:party(`<g transform="translate(2.300 0) scale(1.170)"><g class="cat-tail"><path d="M24 58q14 2 13 10-1 7-8 6" stroke="#a9784b" stroke-width="4.500" fill="none" stroke-linecap="round"/><path d="M36.800 66q.3 7-7.300 8" stroke="#4a3220" stroke-width="4.500" fill="none" stroke-linecap="round"/><path d="M31 58.500l-1.500 4M36.500 63l-4 2" stroke="#4a3220" stroke-width="1.700"/></g></g>${arms("up",10.500,36,`<path d="M0 0Q-5-17 0-31" stroke="#a9784b" stroke-width="7.600" fill="none" stroke-linecap="round"/><path d="M-6-9l7 1M-6.500-15l7 .5M-5.500-21l7 0" stroke="#5f3f22" stroke-width="1.700"/><path d="M-1.200-27l.8-3" stroke="#fff" stroke-width="7.800" stroke-linecap="round"/><ellipse cx="0" cy="-31.500" rx="4.700" ry="3.700" fill="#fff"/>`)}`,
  `<g transform="translate(2.300 0) scale(1.170)"><path d="M12 28Q10 46 13 58q9 7 18 0 3-12 1-30z" fill="#a9784b"/><path d="M14.500 28q-1 8 2 14 2.500 6 1 19 4.500 1.700 9 0-1.500-13 1-19 3-6 2-14z" fill="#fff"/><path d="M11.500 42l4 .8M11.600 47l4.500.4M12.300 52l4 0M32.500 42l-4 .8M32.400 47l-4.500.4M31.800 52l-4 0" stroke="#5f3f22" stroke-width="1.500"/><path d="M15.500 56l-2 12M28.500 56l2 12" stroke="#a9784b" stroke-width="6" stroke-linecap="round"/><path d="M11.500 61.500l5.500 1M32.500 61.500l-5.500 1" stroke="#5f3f22" stroke-width="1.500"/><ellipse cx="13" cy="70.500" rx="4.400" ry="3" fill="#fff" stroke="#d6dcda" stroke-width=".6"/><ellipse cx="31" cy="70.500" rx="4.400" ry="3" fill="#fff" stroke="#d6dcda" stroke-width=".6"/>${lokiHead}</g>
  ${arms("clap",12,40,`<path d="M0 0Q-4 8 7.500 10.500" stroke="#a9784b" stroke-width="7.400" fill="none" stroke-linecap="round"/><path d="M-4 5.500l5.500-2.500M0 11.500l2.500-5" stroke="#5f3f22" stroke-width="1.700"/><ellipse cx="9" cy="10.500" rx="4.300" ry="3.800" fill="#fff" stroke="#c9d3d1" stroke-width=".8"/>`)}`,12)};
-/* The six cats, from left to right. A team's avatar is its cat's number in this list. */
-export const CAT_LIST=[TED,TATER,ALICE,MARVEL,CHRISTOPHER,LOKI];
+/* ---------- The other animals a team can choose: Archie, Violet, Lily, Bilbo and Poppy ----------
+   Like the cats: `face` is the avatar, `party` stands on the podium. */
+const faceSVG=head=>`<svg viewBox="3 -4 50 41" aria-hidden="true">${head}</svg>`;
+// A dog standing up. `c` holds its colours, `head` its head, `tail` and `coat` are extra drawings.
+const pup=(name,c,head,tail,coat,crownY)=>{
+ const hand=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="5" ry="4.200" fill="${c.paw}" stroke="${c.shade}" stroke-width=".6"/>`,
+ up=`<path d="M0 0Q-5-16 0-29" stroke="${c.arm||c.base}" stroke-width="8.500" fill="none" stroke-linecap="round"/>${hand(0,-31)}`,
+ clap=`<path d="M0 0Q-4 9 7.500 11.500" stroke="${c.arm||c.base}" stroke-width="8" fill="none" stroke-linecap="round"/>${hand(9.500,11.500)}`;
+ return {name,face:faceSVG(head),party:party(`<g class="cat-tail">${tail}</g>${arms("up",11,36,up)}`,
+ `<path d="M19 64l-2.500 15M37 64l2.500 15" stroke="${c.leg||c.base}" stroke-width="9.500" stroke-linecap="round"/><path d="M14.500 33Q11 52 16 67q12 9 24 0 5-15 1.500-34z" fill="${c.base}"/>${coat}<ellipse cx="15.500" cy="82" rx="6.300" ry="4" fill="${c.paw}" stroke="${c.shade}" stroke-width=".6"/><ellipse cx="40.500" cy="82" rx="6.300" ry="4" fill="${c.paw}" stroke="${c.shade}" stroke-width=".6"/>${head}${arms("clap",12,39,clap)}`,crownY)};
+};
+const smile=(y,dark="#1b1f1f")=>`<path d="M25 ${y+1.500}q3 7 6 0z" fill="#e0405a"/><path d="M28 ${y}v1.500q-2.200 2.400-5 .8M28 ${y+1.500}q2.200 2.400 5 .8" stroke="${dark}" stroke-width=".9" fill="none" stroke-linecap="round"/>`;
+const eyes=(x,y,r)=>[28-x,28+x].map(a=>`<circle cx="${a}" cy="${y}" r="${r}" fill="#1b1f1f"/><circle cx="${a+.8}" cy="${y-.8}" r="${r*.32}" fill="#fff"/>`).join("");
+const ARCHIE=pup("Archie",{base:"#9a6238",paw:"#fff",shade:"#d9cdbd",leg:"#fff"},
+ `<path d="M14.500 19L13-2.500 25.500 9zM41.500 19L43-2.500 30.500 9z" fill="#7d4c29"/><path d="M16.500 12.500l-1.300-9.500 6.300 5.700zM39.500 12.500l1.300-9.500-6.300 5.700z" fill="#f0b9a8"/>
+ <path d="M14.500 17q-5 4-6.500 9l3.800-.6L10 31l4.600-1.200L15 35q13 4.500 26 0l.4-5.200L46 31l-1.800-5.600 3.800.6q-1.500-5-6.500-9z" fill="#9a6238"/><ellipse cx="28" cy="20.500" rx="14.500" ry="12.500" fill="#9a6238"/>
+ <path d="M28 18.500q-2-6-7-6-6.500 1-6.300 9 .3 5-3 7.500l3.500-.2-.2 4.700q13 5 26 0l-.2-4.700 3.500.2q-3.300-2.500-3-7.500.2-8-6.300-9-5 0-7 6z" fill="#fff"/><path d="M28 9v6" stroke="#7d4c29" stroke-width="2.200" stroke-linecap="round"/>
+ ${eyes(6.300,20,2.500)}<ellipse cx="28" cy="25.500" rx="3" ry="2.200" fill="#1b1f1f"/>${smile(27.500)}`,
+ `<path d="M38 66q14 0 13-12-1-9-9-8" stroke="#9a6238" stroke-width="10.500" fill="none" stroke-linecap="round"/><path d="M50 50q-2-6-8-5" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>`,
+ `<path d="M18 32q10 6 20 0l1 13-3-1.500-1.500 8-2.500-2-1 14-3 4-3-4-1-14-2.500 2-1.500-8L17 45z" fill="#fff"/>`,10);
+const VIOLET=pup("Violet",{base:"#fff",paw:"#f4f8f7",shade:"#b9c8c4"},
+ `<path d="M15 15L14-2 25 7zM41 15L42-2 31 7z" fill="#fff"/><path d="M17 10l-.8-7.500 5.300 4.500zM39 10l.8-7.500-5.300 4.500z" fill="#f0b9a8"/>
+ <path d="M28 5l3 2 4-1 2 3 4 1 .5 4 3.500 3-1.500 3.500 2.500 4-3.500 2.500.5 4-4.500.5-2 4-4-1.500L28 37l-4.500-2.500-4 1.500-2-4-4.500-.5.5-4L10 25l2.500-4L11 17.500l3.500-3 .5-4 4-1 2-3 4 1z" fill="#fff"/>
+ <path d="M18 27q3 7 10 7t10-7l1.500 5-3 .5-1.500 3-3.500-1.200L28 36.500l-3.500-2.200L21 35.500l-1.500-3-3-.5z" fill="#d5e1de"/><path d="M20 10l2 4M25 8.500l.8 4.500M31 8.500l-.8 4.500M36 10l-2 4M13.500 20l3 1M42.500 20l-3 1" stroke="#c3d1cd" stroke-width="1.100" stroke-linecap="round"/>
+ ${eyes(6,19,2.300)}<path d="M18.500 15.500q3-2 6 .5M37.500 15.500q-3-2-6 .5" stroke="#fff" stroke-width="2.200" fill="none" stroke-linecap="round"/><ellipse cx="28" cy="24.500" rx="3.200" ry="2.400" fill="#1b1f1f"/>${smile(26.700)}`,
+ `<path d="M39 64q8-2 9-13" stroke="#fff" stroke-width="7.500" fill="none" stroke-linecap="round"/>`,
+ `<path d="M14 56l4 4 2-3 4 5 4-4 4 5 3-5 3 3 4-5q1 7-2 12-12 9-24 0-3-6-2-12z" fill="#dfe7e5"/><path d="M20 44l1 4M26 47l.5 4M32 46l-.5 4M37 43l-1 4" stroke="#c3d1cd" stroke-width="1.200" stroke-linecap="round"/><path d="M16.500 35q11.500 7 23 0" stroke="#e0405a" stroke-width="3.600" fill="none" stroke-linecap="round"/><circle cx="28" cy="40.500" r="2.300" fill="#ffc94d" stroke="#c98a17" stroke-width=".6"/>`,8);
+const LILY=pup("Lily",{base:"#2b2d32",arm:"#2b2d32",paw:"#fff",shade:"#c6cfd3",leg:"#fff"},
+ `<path d="M17 10Q7 11 7.500 32l3.500-2 2 4 5-6zM39 10q10 1 9.500 22L45 30l-2 4-5-6z" fill="#15161a"/><ellipse cx="28" cy="19" rx="14" ry="12.500" fill="#2b2d32"/>
+ <path d="M26 6.500h4l2 9q8 4 8 13l-3-1-1 5-3-1.500-2 5-3-2.500-3 2.500-2-5-3 1.500-1-5-3 1q0-9 8-13z" fill="#fff"/><path d="M22 29l1 3M28 32v3M34 29l-1 3" stroke="#c6cfd3" stroke-width="1.100" stroke-linecap="round"/>
+ ${eyes(6.500,19.500,2.500)}<path d="M26 6Q15 6 13.500 21l3.500-3 .5 3.500 3-4.500 1.500 3 4-7zM30 6q11 0 12.500 15L39 18l-.5 3.500-3-4.500-1.500 3-4-7z" fill="#4a4e57"/><path d="M23 8.500l-4 8M20 9l-4 7M33 8.500l4 8M36 9l4 7" stroke="#2b2d32" stroke-width="1" stroke-linecap="round"/>
+ <ellipse cx="28" cy="24" rx="3.300" ry="2.500" fill="#1b1f1f"/>${smile(26.300)}`,
+ `<path d="M38 66q12 1 14 13l-5-1-2 4-4-5-6 1z" fill="#2b2d32"/><path d="M52 79l-5-1-2 4-1-4 4-4z" fill="#fff"/>`,
+ `<path d="M13 54l3 6 3-4 3 6 3-4 3 6 3-6 3 4 3-6 3 4 3-6q1 8-2 13-13 10-26 0-3-5-2-13z" fill="#15161a"/><path d="M18 32q10 6 20 0l1 12-3-2-2 9-3-4-3 9-3-9-3 4-2-9-3 2z" fill="#fff"/><path d="M15.500 45l1 7M40.500 45l-1 7" stroke="#555a63" stroke-width="1.300" stroke-linecap="round"/>`,8);
+
+/* Bilbo (big, light orange) and Poppy (smaller, red with a pale throat), the bearded dragons. */
+const spikes=(list,c)=>list.map(([x,y,a,l])=>`<path d="M-1.700 0L0-${l}L1.700 0z" transform="translate(${x} ${y}) rotate(${a})" fill="${c}"/>`).join("");
+const both=l=>l.flatMap(([x,y,a,n])=>[[x,y,a,n],[56-x,y,-a,n]]);
+const dragonHead=c=>`${spikes(both([[13,14,-50,4],[11.300,18.500,-72,5],[11.500,23,-92,5.500],[13.500,27,-112,5.500],[16.500,30.500,-130,5],[20.500,33,-148,4.500],[25,34.300,-168,4]]),c.spike)}
+<path d="M28 5.500q-9-.5-13 4-3 4-4 10-.3 6 4.500 10.500Q20.500 35 28 35t12.500-5q4.800-4.500 4.500-10.500-1-6-4-10-4-4.500-13-4z" fill="${c.base}"/>
+<path d="M12.500 24Q19 30 28 30t15.500-6q-.8 4-4 7Q35 35.500 28 35.500T16.500 31q-3.200-3-4-7z" fill="${c.beard}"/><path d="M17 28.500l-.6 2M20.500 30.300l-.4 2.200M24.200 31.300l-.2 2.300M31.800 31.300l.2 2.300M35.500 30.300l.4 2.200M39 28.500l.6 2" stroke="${c.dark}" stroke-width="1" stroke-linecap="round"/>
+<path d="M20 6.500q3 3 3 9M36 6.500q-3 3-3 9" stroke="${c.dark}" stroke-width="1" fill="none" opacity=".55"/><g fill="${c.light}"><circle cx="28" cy="9" r="1"/><circle cx="25.500" cy="11.500" r=".9"/><circle cx="30.500" cy="11.500" r=".9"/><circle cx="28" cy="13.700" r=".9"/><circle cx="20" cy="10.500" r=".8"/><circle cx="36" cy="10.500" r=".8"/></g>
+<path d="M13 21.500l5.500 2M43 21.500l-5.500 2" stroke="${c.light}" stroke-width="2" stroke-linecap="round"/>
+<path d="M13.500 24q7 3.500 14.500 3.500T42.500 24" stroke="${c.dark}" stroke-width="1.300" fill="none" stroke-linecap="round"/><path d="M24 27.200q4 3.200 8 0z" fill="#e58a8a"/><circle cx="25.700" cy="20.500" r=".8" fill="${c.dark}"/><circle cx="30.300" cy="20.500" r=".8" fill="${c.dark}"/>
+<circle cx="18.500" cy="16.500" r="4" fill="${c.light}"/><circle cx="37.500" cy="16.500" r="4" fill="${c.light}"/><circle cx="18.500" cy="16.700" r="3" fill="${c.eye}"/><circle cx="37.500" cy="16.700" r="3" fill="${c.eye}"/><circle cx="18.700" cy="16.700" r="1.900" fill="#1b1f1f"/><circle cx="37.300" cy="16.700" r="1.900" fill="#1b1f1f"/><circle cx="19.500" cy="15.900" r=".7" fill="#fff"/><circle cx="38.100" cy="15.900" r=".7" fill="#fff"/>
+<path d="M13.800 13q4.200-3.300 8.700-1M42.200 13q-4.200-3.300-8.700-1" stroke="${c.dark}" stroke-width="1.700" fill="none" stroke-linecap="round"/>`;
+const claws=(c,x,y,up)=>{const s=up?-1:1;return `<path d="M${x-3.500} ${y}l-2.200 ${4*s}M${x} ${y+s}l0 ${4.500*s}M${x+3.500} ${y}l2.200 ${4*s}" stroke="${c.light}" stroke-width="1.900" stroke-linecap="round"/><ellipse cx="${x}" cy="${y}" rx="4.800" ry="3.400" fill="${c.base}"/>`};
+const dragon=c=>{const up=`<path d="M0 0Q-5-15 0-27" stroke="${c.base}" stroke-width="7.500" fill="none" stroke-linecap="round"/><path d="M-6-9l6 .8M-6.500-15l6.500.4M-5-21l6 0" stroke="${c.dark}" stroke-width="1.500" stroke-linecap="round" opacity=".7"/>${claws(c,0,-29,true)}`,
+ clap=`<path d="M0 0Q-4 9 7 11" stroke="${c.base}" stroke-width="7.200" fill="none" stroke-linecap="round"/><path d="M-4 6l5-2" stroke="${c.dark}" stroke-width="1.500" stroke-linecap="round" opacity=".7"/><path d="M9 8l3-2.500M10.500 10.500l4-.8M10 13l3.500 1.300" stroke="${c.light}" stroke-width="1.800" stroke-linecap="round"/><ellipse cx="8.500" cy="11" rx="4" ry="3.600" fill="${c.base}" stroke="${c.dark}" stroke-width=".6"/>`,
+ w=c.wide;
+ return {name:c.name,face:faceSVG(dragonHead(c)),party:party(`<g class="cat-tail"><path d="M36 60q12 6 14 16 1 6 9 5-7 5-13 1-7-8-14-11z" fill="${c.base}"/><path d="M42 65l-4 5M47 71l-5 4M50.500 78l-4 3.500" stroke="${c.dark}" stroke-width="1.800" stroke-linecap="round" opacity=".7"/></g>${arms("up",11+w/2,38,up)}`,
+ `<path d="M${19-w/2} 64l-3 14M${37+w/2} 64l3 14" stroke="${c.base}" stroke-width="8.500" stroke-linecap="round"/>${spikes(both([[14.500-w,42,-80,3.500],[13.200-w,48,-88,3.500],[13-w,54,-94,3.500],[14-w,60,-104,3.500]]),c.spike)}<path d="M16 33Q${11-w*1.500} 52 ${16-w} 66q${12+w} 9 ${24+w*2} 0 ${5+w*.5}-14 0-33z" fill="${c.base}"/>
+ <path d="M20 35q-${3+w} 17 0 30 8 5 16 0 ${3+w}-13 0-30z" fill="${c.belly}"/><path d="M20 45q8 3 16 0M19.500 51q8.500 3 17 0M20 57q8 3 16 0" stroke="${c.beard}" stroke-width="1.100" fill="none" opacity=".6"/>${claws(c,15-w/2,81,false)}${claws(c,41+w/2,81,false)}${dragonHead(c)}${arms("clap",12+w/2,41,clap)}`,6)};
+};
+const B_COL={name:"Bilbo",wide:3,base:"#e0a04c",light:"#f6d594",beard:"#b9813c",belly:"#f3d49a",dark:"#8d5a22",spike:"#f8e2ae",eye:"#c9822b"},P_COL={name:"Poppy",wide:0,base:"#bf4f2b",light:"#f3dcc0",beard:"#e6c9a6",belly:"#f1dcc0",dark:"#742614",spike:"#f7e6d0",eye:"#d98a3a"};
+const BILBO=dragon(B_COL),POPPY=dragon(P_COL);
+/* The same two from the side, running after a cockroach along the bottom of the screen. */
+const lizard=(c,mouth)=>{const leg=(x,y,k)=>`<g class="leg ${k}"><path d="M${x} ${y}q-7 3-5 9l6 4" stroke="${k==="b"?c.dark:c.base}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M${x+1} ${y+13}l5 .5M${x+1} ${y+13}l4 2.300" stroke="${c.light}" stroke-width="1.500" stroke-linecap="round"/></g>`,h=c.wide;
+ return `<svg viewBox="0 0 116 42">${leg(47,25,"b")}${leg(80,25,"")}
+ <g class="wag"><path d="M42 ${15-h}Q22 15 0 27q20-5 40 3z" fill="${c.base}"/><path d="M33 17.500l-2 8M25 19l-1.500 5M17.500 21l-1 3" stroke="${c.dark}" stroke-width="2.200" stroke-linecap="round" opacity=".6"/></g>
+ ${spikes([[42,14-h,-20,4],[48,12-h,-12,4],[54,11-h,-6,4],[60,10.500-h,0,4],[66,11-h,4,4],[72,12-h,8,4],[78,13-h*.6,10,3.500]],c.spike)}
+ <path d="M36 23Q38 ${12-h} 58 ${10-h} 76 ${10-h} 86 17l-2 12Q66 36 48 33 36 31 36 23z" fill="${c.base}"/><path d="M40 28q20 8 45-1l-1 3Q66 37 48 33.500q-6-1-8-5.500z" fill="${c.belly}"/>
+ <path d="M48 ${14-h}l-2 8M56 ${12.500-h}l-1.500 9M64 ${12.500-h}l0 9M72 ${13.500-h}l1 8" stroke="${c.dark}" stroke-width="2" stroke-linecap="round" opacity=".45"/>${spikes([[44,28,200,4],[51,30,190,4],[58,31,184,4],[65,31,178,4],[72,30,172,4]],c.spike)}
+ ${spikes([[82,28,215,5],[86,30,200,5.500],[90,30.500,188,5],[94,29.500,176,4],[80,12,-35,4],[79,17,-60,4.500],[79,22,-85,5]],c.spike)}
+ <path d="M82 27q8 6 16 1l10-4-6-4-20 1z" fill="${c.beard}"/>${mouth?`<path d="M96 21l17-1-13 6z" fill="#8c2436"/><path class="lick" d="M102 22.500q6 2 11-1" stroke="#f08a9a" stroke-width="2.600" fill="none" stroke-linecap="round"/>`:`<path d="M93 23.500q8 1 15-2" stroke="${c.dark}" stroke-width="1.200" fill="none" stroke-linecap="round"/>`}
+ <path d="M80 22Q80 9 91 7q8-1 13 5 8 2 10 6 0 3-4 3.500L92 23q-6 3-12-1z" fill="${c.base}"/><path d="M84 20l7 1.500" stroke="${c.light}" stroke-width="2" stroke-linecap="round"/>${mouth?"":`<path d="M92 23q9 1 17-1.500" stroke="${c.dark}" stroke-width="1.200" fill="none" stroke-linecap="round"/>`}
+ <circle cx="98" cy="13.500" r="3.700" fill="${c.light}"/><circle cx="98.300" cy="13.700" r="2.700" fill="${c.eye}"/><circle cx="98.900" cy="13.700" r="1.700" fill="#1b1f1f"/><circle cx="99.500" cy="13" r=".6" fill="#fff"/><path d="M93.500 11.300q4-3.300 8.500-.3" stroke="${c.dark}" stroke-width="1.500" fill="none" stroke-linecap="round"/><circle cx="110.500" cy="16.500" r=".8" fill="${c.dark}"/>
+ ${leg(50,26,"")}${leg(84,26,"b").replaceAll(`stroke="${c.dark}"`,`stroke="${c.base}"`)}</svg>`};
+const ROACH=`<svg viewBox="0 0 44 22"><g class="feelers"><path d="M34 10q5-9 10-9M34 11q6-5 10-3" stroke="#c98a55" stroke-width="1" fill="none" stroke-linecap="round"/></g>${[[12,"b"],[19,""],[26,"b"]].map(([x,k])=>`<path class="leg ${k}" d="M${x} 14l-3 4-3 2.500M${x+3} 14l2 4 3 2.500" stroke="#8a4a22" stroke-width="1.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join("")}
+<path d="M3 13Q8 4 20 4.500 30 5 33 11q-2 5-13 5.500Q8 17 3 13z" fill="#a85a28"/><path d="M4 13Q14 9 29 7.500M9 15.300q9-4 20-5" stroke="#6d3514" stroke-width="1.100" fill="none" stroke-linecap="round"/><path d="M10 8q7-3 13-1.500" stroke="#d99a63" stroke-width="1.300" fill="none" stroke-linecap="round"/><path d="M27 5.800q6 1 8 5-1 4-7 5-3-5-1-10z" fill="#7c3e18"/><circle cx="33.500" cy="10.500" r="2" fill="#fff"/><circle cx="34.200" cy="10.500" r="1" fill="#1b1f1f"/><path d="M31.500 7.500l3 .8" stroke="#3f1d0a" stroke-width="1" stroke-linecap="round"/></svg>`;
+/* The characters a team can choose. A team's avatar is its character's number in this list, so add new ones at the end. */
+export const CAT_LIST=[TED,TATER,ALICE,MARVEL,CHRISTOPHER,LOKI,ARCHIE,VIOLET,LILY,BILBO,POPPY];
 export const catFace=n=>CAT_LIST[n]?`<span class="face">${CAT_LIST[n].face}</span>`:"";
-// A cat standing up on the podium.
+// A character standing up on the podium.
 export const partyCat=n=>(CAT_LIST[n]||CAT_LIST[0]).party;
 /* The cats on the wire: [drawing, position in % of the screen width, size]. They stay clear of the title. */
 const WIRE_CATS=[[TED,18.300,5.300],[TATER,25,5.100],[ALICE,31.600,5.300],[MARVEL,68.400,5.300],[CHRISTOPHER,75.100,5.300],[LOKI,81.900,4.300]];
@@ -140,7 +210,7 @@ export function sceneHTML(){
   let top="",w=100/6;for(let i=0;i<6;i++){const x=i*w;top+=`<path d="M${x} 0Q${x+w/2} 4.400 ${x+w} 0" fill="none" stroke="#4f7d75" stroke-width=".18"/>`;for(let j=1;j<6;j++){const u=j/6,y=2*u*(1-u)*4.4;top+=`<ellipse class="twinkle" style="animation-delay:-${((i*5+j)*.7)%2.4}s" cx="${x+u*w}" cy="${y+.55}" rx=".34" ry=".5" fill="${LIGHTS[(i*5+j)%4]}"/>`}}
   return `${Array.from({length:26},(_,i)=>`<i class="flake" style="left:${(i*37)%100}%;animation-duration:${9+(i*7)%9}s;animation-delay:-${(i*5)%17}s"></i>`).join("")}
   <svg class="wire-top" viewBox="0 0 100 4">${top}</svg>${wireCats()}<div class="act santa">${SANTA}</div>
-  <svg class="ground" viewBox="0 0 100 14"><path d="M0 14V8.500Q12 5 26 9T52 10.500 78 8.500 100 7.500V14z" fill="#12433f"/><path d="M0 14v-2.900Q12 10.300 26 11.700T62 12 100 11.100V14z" fill="#dfeeee"/>${tree(11,11.4,.21)}${tree(4.600,12.700,.255)}${tree(89.500,11.600,.2)}${tree(95.500,12.600,.255)}</svg><div class="act beardie"><div class="lily">${BEARDIE}</div><div class="stray">${STRAY}</div></div><div class="act dogs"><div class="west">${WESTIE}</div><div class="pom">${POMSKY}</div><div class="toy">${TOY}</div></div>`;
+  <svg class="ground" viewBox="0 0 100 14"><path d="M0 14V8.500Q12 5 26 9T52 10.500 78 8.500 100 7.500V14z" fill="#12433f"/><path d="M0 14v-2.900Q12 10.300 26 11.700T62 12 100 11.100V14z" fill="#dfeeee"/>${tree(11,11.4,.21)}${tree(4.600,12.700,.255)}${tree(89.500,11.600,.2)}${tree(95.500,12.600,.255)}</svg><div class="act beardie"><div class="lily">${BEARDIE}</div><div class="stray">${STRAY}</div></div><div class="act dogs"><div class="west">${WESTIE}</div><div class="pom">${POMSKY}</div><div class="toy">${TOY}</div></div><div class="act dragons"><div class="bilbo">${lizard(B_COL,false)}</div><div class="poppy">${lizard(P_COL,true)}</div><div class="roach">${ROACH}</div></div>`;
 }
 
 /* ---------- Shared screen pieces (from section 5 of the mockup) ---------- */
@@ -170,7 +240,7 @@ export function confetti(box, n, spread) {
 }
 
 /* Santa and his sheep, then Lily the bearded collie chasing a stray sheep, then Archie and Violet
-   chasing a red ball, then Santa again. The parade stops during a question
+   chasing a red ball, then Bilbo and Poppy chasing a cockroach, then Santa again. The parade stops during a question
    and carries on with the next one when we are back on the board. */
 let actNo = 0, actWait = null;
 function parade() {

@@ -54,8 +54,8 @@ Shared files: `game.js` (rules), `sync.js` (Firebase), `style.css`, `questions-1
 - The lobby on the Mac shows both. The host's phone is in English, but shows the category, the answer and the rules in both languages.
 
 ## Look
-- Keep the Christmas scene: snow, lights and trees, with six cats hanging from the lights: Ted, Tater, Alice, Marvel, Christopher and Loki, clear of the title. On the board, Santa flies past pulled by four Valais Blacknose sheep, then Lily the black bearded collie chases a stray sheep, then Archie the pomsky and Violet the westie chase a red ball they never catch. They take turns, stop during a question, and never cover the ranking. The drawings live in `draw.js`.
-- Avatars: when joining, each team chooses one of the six cats. A cat can only be chosen once, unless all six are taken. Its face shows next to the team name in the lobby, the ranking, the question and the final ranking, and on the team's phone.
+- Keep the Christmas scene: snow, lights and trees, with six cats hanging from the lights: Ted, Tater, Alice, Marvel, Christopher and Loki, clear of the title. On the board, Santa flies past pulled by four Valais Blacknose sheep, then Lily the black bearded collie chases a stray sheep, then Archie the pomsky and Violet the westie chase a red ball they never catch, then Bilbo and Poppy the bearded dragons chase a cockroach that always gets away. They take turns, stop during a question, and never cover the ranking. The drawings live in `draw.js`.
+- Avatars: when joining, each team chooses one of eleven characters: the six cats, the dogs Archie, Violet and Lily, and the bearded dragons Bilbo and Poppy. Each one can only be chosen once. Its face shows next to the team name in the lobby, the ranking, the question and the final ranking, and on the team's phone.
 - Music stays in the background: volume 0.3 on the board and 0.1 during a question.
 - Pictures: a question can have `img` (shown with the question) and `imgA` (shown with the answer), both files in `media/`.
 - The ranking uses gold, silver and bronze medals, on the Mac and on the phones. Fourth place and below get a plain disc.
@@ -73,7 +73,7 @@ Shared files: `game.js` (rules), `sync.js` (Firebase), `style.css`, `questions-1
 - No real names, ages or other personal details anywhere in the repository.
 
 ## Questions
-- Two boards: `questions-1.js` and `questions-2.js`, chosen in the lobby. The number of categories can change.
+- Two boards: `questions-1.js` and `questions-2.js`, chosen in the lobby. A new game starts on board 2. The number of categories can change.
 - Each question has French and English text, an answer in both languages, an optional hint in both languages, and optional media: up to three emojis, a picture, a zoomed-in picture, or a sound.
 - Zoomed-in pictures start close up and zoom out when the answer is shown.
 - Board 1 categories: Cinéma, Arts, Animaux, Gastronomie, Alcool, Véhicules, Jeux vidéo, YouTube, Histoire, Géographie, Sciences, Noël. That makes 60 squares, so 2, 3, 4, 5 or 6 teams all get the same number of picks.

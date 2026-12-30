@@ -177,7 +177,7 @@ function fireworks(box, ms) {
 /* An invented game, only for board.html?podium=3. Nothing is saved. */
 export function demoGame(n) {
   n = Math.min(8, Math.max(2, n || 3));
-  const names = ["Les Huîtres", "Team Reindeer", "Ctrl Alt Suppr", "Les Loups", "Snow Patrol", "Mumu", "Team Raclette", "Les Lutins"], cats = [4, 5, 2, 0, 3, 1, 4, 5];
+  const names = ["Les Huîtres", "Team Reindeer", "Ctrl Alt Suppr", "Les Loups", "Snow Patrol", "Mumu", "Team Raclette", "Les Lutins"], cats = [10, 6, 9, 8, 7, 0, 5, 4];
   const score = [3400, 2900, 2100, 1600, 1200, 900, 500, 300], teams = {};
   for (let i = 0; i < n; i++) teams["d" + i] = { name: names[i], lang: i % 2 ? "en" : "fr", cat: cats[i], score: score[i], hints: i % 3, st: { ok: 11 - i, steals: [1, 4, 2, 0, 1, 0, 2, 0][i], wrong: 5 + i, missed: 1100 + i * 350, fast: [9000, 6000, 3000, 14000, 8000, 21000, 12000, 30000][i], best: [5, 3, 2, 2, 1, 1, 1, 1][i], hints: 2 - i % 3 } };
   return { phase: "end", board: 1, v: 1, teams, order: Object.keys(teams), used: {}, turn: 60, ending: false, cur: null };

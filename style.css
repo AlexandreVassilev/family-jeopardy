@@ -106,6 +106,25 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes stepA{from{transform:rotate(22deg)}to{transform:rotate(-22deg)}}
 @keyframes stepB{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+/* Bilbo plods along, Poppy pounces, and the cockroach always slips away just in time. */
+.dragons{bottom:.7cqw;width:30cqw;height:4cqw}
+.dragons.onstage{animation:cross3 11s linear}
+@keyframes cross3{from{transform:translateX(-31cqw)}to{transform:translateX(101cqw)}}
+.bilbo,.poppy,.roach{position:absolute;bottom:0;left:0}
+.bilbo{width:12cqw}.poppy{width:9cqw;left:13cqw}.roach{width:2.9cqw;left:25.5cqw}
+.dragons svg{display:block;width:100%}
+.bilbo svg{animation:plod .55s ease-in-out infinite alternate}.poppy svg{animation:plod .2s ease-in-out infinite alternate}.roach svg{animation:plod .1s linear infinite alternate}
+.onstage .bilbo{animation:bilbo 5.5s ease-in-out infinite}
+.onstage .poppy{animation:poppy 2.750s ease-in-out infinite}
+.onstage .roach{animation:roach 2.750s ease-in-out infinite}
+@keyframes bilbo{0%,100%{transform:translateX(1.2cqw)}50%{transform:translateX(-1cqw)}}
+@keyframes poppy{0%,100%{transform:translateX(-.8cqw)}30%{transform:translateX(-1.2cqw)}48%{transform:translate(1.6cqw,-1.900cqw) rotate(-9deg)}60%{transform:translate(3cqw,0) rotate(4deg)}68%{transform:translate(3cqw,0)}}
+@keyframes roach{0%,100%{transform:translateX(0)}38%{transform:translateX(-1.8cqw)}50%{transform:translate(0,-2.200cqw) rotate(-24deg)}62%{transform:translate(1.6cqw,0)}80%{transform:translateX(1.300cqw)}}
+.bilbo .leg{animation-duration:.42s}.poppy .leg{animation-duration:.17s}.roach .leg{animation-duration:.09s}
+.wag{transform-box:fill-box;transform-origin:100% 50%;animation:swing .5s ease-in-out infinite alternate}
+.feelers{transform-box:fill-box;transform-origin:0 100%;animation:swing .16s ease-in-out infinite alternate}
+.lick{transform-box:fill-box;transform-origin:0 50%;animation:lick 1.375s ease-in-out infinite}
+@keyframes lick{0%,60%,100%{transform:scaleX(.2)}80%{transform:scaleX(1.250)}}
 /* Each cat gets its place and size from draw.js. */
 .cat-on-wire{position:absolute;transform-origin:50% 3%;animation:swing 2.8s ease-in-out infinite alternate}
 /* Before the game starts the title is bigger, so it sits below the cats. */
@@ -239,7 +258,7 @@ html:has(.phone){background:var(--pine)}
 
 /* ---------- GAME (new for step 3) ---------- */
 /* Mac: choosing the board in the lobby, and the final ranking */
-.boards{display:flex;gap:1cqw;margin-top:2cqw}
+.boards{display:flex;gap:1cqw;margin-top:1.2cqw}
 .boards .mac-btn{font-size:1.6cqw;padding:.7cqw 1.8cqw}
 .final-h{font-size:3cqw;font-weight:600;text-align:center}
 .final-h span{display:block;font-weight:400;font-size:2.2cqw;color:var(--frost)}
@@ -279,10 +298,10 @@ html:has(.phone){background:var(--pine)}
 .who .face{height:3.6cqw;margin-right:.6cqw}.final .face{height:4.4cqw}
 .joined:has(li:nth-child(6)) .face{height:2.6cqw}.rank:has(li:nth-child(6)) .face{height:2.1cqw}.final:has(li:nth-child(6)) .face{height:3cqw}
 .p-main>.face{height:92px}.pick-list .face,.host-teams .face{height:30px}.pick-list button{display:flex;align-items:center;gap:10px}
-/* choosing a cat when joining */
-.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.cats button{border:2px solid #4f7d75;border-radius:12px;padding:7px 2px 5px;font-weight:600;font-size:14px;display:grid;justify-items:center;gap:3px}
-.cats .face{height:46px}.cats [aria-pressed=true]{border-color:var(--gold);background:var(--pine-deep);color:var(--gold)}
+/* choosing a character when joining */
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.cats button{border:2px solid #4f7d75;border-radius:12px;padding:7px 2px 5px;font-weight:600;font-size:13px;min-width:0;display:grid;justify-items:center;gap:3px}
+.cats .face{height:44px}.cats [aria-pressed=true]{border-color:var(--gold);background:var(--pine-deep);color:var(--gold)}
 .cats button:disabled{opacity:.28;cursor:not-allowed}
 
 /* ---------- PICTURES IN QUESTIONS ---------- */
@@ -407,3 +426,7 @@ html:has(.phone){background:var(--pine)}
 #macview:has(.choice,.lobby)~.full-btn{opacity:1;padding:.6cqw 1.2cqw}#macview:has(.choice,.lobby)~.full-btn span{display:inline}
 .show~.full-btn,#macview:has(.show:not(.done))~.full-btn{opacity:0;pointer-events:none}
 .mac-btn.sure{border-color:var(--berry);background:var(--berry);color:#fff}
+/* The lobby has room for eight teams and the two board buttons: the title sits between the cats. */
+.view:has(.lobby) h1{font-size:5.4cqw!important;margin-top:3.4cqw!important}
+.view .lobby{padding-bottom:3.6cqw}
+@media (max-width:350px){.cats button{font-size:11.5px}}
