@@ -4,7 +4,7 @@
    Q    = the questions. Key = "category-row", row 0 = 100 points ... row 4 = 500 points.
    fr/en = question, a = answer [fr, en], h = hint [fr, en] (only 200 to 400),
    img / imgA = picture shown with the question / with the answer, in media/   */
-export const CATS=[["Sport","Sports"],["Cinéma","Cinema"],["Musique","Music"],["Histoire","History"],["Géographie","Geography"],["Insolite","Fun facts"],["Automobile","Cars"],["Jeux vidéo","Video games"],["Animaux","Animals"],["Arts","Arts"],["Marques","Brands"],["À table","Food & drink"]];
+export const CATS=[["Sport","Sports"],["Cinéma","Cinema"],["Musique","Music"],["Histoire","History"],["Géographie","Geography"],["Au pif !","Fun facts"],["Automobile","Cars"],["Jeux vidéo","Video games"],["Animaux","Animals"],["Arts","Arts"],["Marques","Brands"],["Miam-miam","Food & drink"]];
 export const Q={
 "0-0":{"fr":"Quel joueur de tennis a gagné Roland-Garros 14 fois ?","en":"Which tennis player won the French Open 14 times?","a":["Rafael Nadal","Rafael Nadal"]},
 "0-1":{"fr":"Contre quel club le PSG a-t-il gagné la finale de la Ligue des champions 2025, 5 à 0 ?","en":"Which club did PSG beat 5–0 in the 2025 Champions League final?","a":["L’Inter Milan","Inter Milan"],"h":["Ce club joue en bleu et noir.","This club plays in blue and black."]},
